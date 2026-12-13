@@ -4,78 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Android Control Centre</title>
+<link rel="stylesheet" href="/css/dashboard.css">
 <style>
-:root{--bg:#0f1624;--panel:#1a2437;--panel2:#141c2c;--text:#eaf0fb;--muted:#9aa9c0;--green:#35d69a;--blue:#5b9cff;--red:#ff657b;--amber:#e9b84f;--border:#2f3d54}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.4}
-header{background:#172033;border-bottom:1px solid var(--border);padding:16px 16px 12px}
-header h1{margin:0 0 4px;font-size:20px}
-header nav a{color:var(--blue);text-decoration:none;font-size:13px;margin-right:14px}
+:root{--bg:#f0f6ff;--panel:#fff;--panel2:#eaf2fd;--text:#132640;--muted:#566c8a;--green:#0f7a52;--blue:#1d63d8;--red:#c42b45;--amber:#8a5a00;--border:#d5e3f7}
+body{background:radial-gradient(900px 420px at 50% -120px,#cfe2ff,transparent) no-repeat var(--bg);color:var(--text);line-height:1.5}
+header{max-width:900px;margin:auto;padding:28px 18px 8px}
+header h1{margin:0 0 8px;font-size:28px;letter-spacing:-.02em}
+header nav{margin-bottom:8px}
+header nav a{color:var(--blue);text-decoration:none;font-size:13px;margin-right:14px;display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:20px}
 .sub{color:var(--muted);font-size:12px}
 main{max-width:900px;margin:auto;padding:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}
-.card h2{margin:0 0 12px;font-size:15px;color:#c3d3ee;display:flex;align-items:center;justify-content:space-between;gap:8px}
-button,select{font:inherit;font-size:14px;border-radius:9px;border:0;padding:10px 14px;margin:3px 3px 3px 0}
-button{background:var(--blue);color:#fff;cursor:pointer}
-button.secondary{background:#44566f}
-button.danger{background:#b03d4f}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:active:not(:disabled){opacity:.7}
-select{background:#0f1624;color:var(--text);border:1px solid var(--border)}
-.bar{background:#2c394f;height:10px;border-radius:10px;overflow:hidden;margin:8px 0}
-.fill{height:100%;width:0;background:var(--green);transition:width .3s}
-.big{font-size:30px;font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td{padding:7px 4px;border-bottom:1px solid var(--border);overflow-wrap:anywhere;vertical-align:top}
-td:first-child{color:var(--muted);width:42%}
-.pill{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700}
-.ok{background:#124b3a;color:#56efb2}.bad{background:#522431;color:#ff9aaa}.warn{background:#4d3f17;color:#f0c75e}
-.msg{font-size:13px;margin-top:8px;min-height:18px;overflow-wrap:anywhere}
-.msg.ok{background:none;color:var(--green)}.msg.err{color:var(--red)}.msg.busy{color:var(--amber)}
-img.preview{max-width:100%;border-radius:10px;margin-top:10px;display:block}
-audio{width:100%;margin-top:10px}
-a.dl{color:var(--blue);font-size:13px}
-pre{background:var(--panel2);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;max-height:220px;overflow:auto}
-.banner{background:#4d3f17;color:#f6d77f;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{padding:7px 10px;font-size:12px;background:#2d3e5a}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
-.row span{overflow-wrap:anywhere;min-width:0}
-label.live{font-size:12px;color:var(--muted);font-weight:400}
-.hidden{display:none}
-</style>
-<style>
-/* visual refresh only: delete this block to get the old look back */
-:root{--bg:#f0f6ff;--panel:#fff;--panel2:#eaf2fd;--text:#132640;--muted:#566c8a;--green:#0f7a52;--blue:#1d63d8;--red:#c42b45;--amber:#8a5a00;--border:#d5e3f7}
-body{background:radial-gradient(900px 420px at 50% -120px,#cfe2ff,transparent) no-repeat var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
-header{background:none;border:0;max-width:900px;margin:auto;padding:28px 18px 8px}
-header h1{font-size:28px;letter-spacing:-.02em;margin-bottom:8px}
-header nav{margin-bottom:8px}
-header nav a{display:inline-block;padding:5px 12px;border:1px solid var(--border);border-radius:20px}
-.grid{gap:16px}
-.card{border-radius:22px;padding:20px;box-shadow:0 6px 20px #2b5ea814}
-.card h2{font-size:17px;color:var(--text);margin-bottom:16px}
-button,select{border-radius:12px;min-height:42px}
-button{background:var(--blue);color:#fff;font-weight:600;transition:filter .15s,transform .1s}
+.grid{display:flex;flex-wrap:wrap;margin:-8px}
+.grid>.card{flex:1 1 280px;margin:8px}
+@supports (display:grid){
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:0}
+  .grid>.card{margin:0}
+}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:20px;min-width:0;box-shadow:0 6px 20px rgba(43,94,168,.08)}
+.card h2{margin:0 0 16px;font-size:17px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px}
+button,select{font:inherit;font-size:14px;border-radius:12px;border:0;padding:10px 14px;margin:3px 3px 3px 0;min-height:42px}
+button{background:var(--blue);color:#fff;font-weight:600;cursor:pointer;transition:filter .15s,transform .1s}
 button:hover:not(:disabled){filter:brightness(1.1)}
-button:active:not(:disabled){transform:scale(.97)}
+button:active:not(:disabled){transform:scale(.97);opacity:.7}
 button.secondary,.chips button{background:#e3edfc;color:#17408a}
 button.danger{background:var(--red)}
-select{background:var(--panel2)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-input[type=checkbox]{accent-color:var(--blue)}
-.big{font-size:52px;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
-.bar{background:#dde8f8}
+button:disabled{opacity:.45;cursor:not-allowed}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+button:focus,select:focus{outline:2px solid var(--blue);outline-offset:2px}
+.bar{background:#dde8f8;height:10px;border-radius:10px;overflow:hidden;margin:8px 0}
 .card>.big+.bar{height:16px;margin:12px 0}
-td{padding:9px 4px}
-tr:last-child td,#volList .row{border-bottom:0}
+.fill{height:100%;width:0;background:var(--green);transition:width .3s}
+.big{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:9px 4px;border-bottom:1px solid var(--border);overflow-wrap:break-word;word-wrap:break-word;word-break:break-word;vertical-align:top}
+td:first-child{color:var(--muted);width:42%}
+tr:last-child td,#volList .row:last-child{border-bottom:0}
 #volList .row{padding-bottom:0}
-.pill{border-radius:20px;padding:4px 11px}
-.pill.ok{background:#d9f4e8;color:#0b6644}.pill.bad{background:#fde3e7;color:#a81f38}.pill.warn{background:#fdf0cc;color:#7a5000}
-.banner{background:#fdf3d6;color:#6b4700;border:1px solid #ecd38a;border-radius:14px}
-.chips button{min-height:34px;border-radius:20px}
-img.preview{border-radius:14px}
+.pill{display:inline-block;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700}
+.ok{background:#d9f4e8;color:#0b6644}.bad{background:#fde3e7;color:#a81f38}.warn{background:#fdf0cc;color:#7a5000}
+.msg{font-size:13px;margin-top:8px;min-height:18px;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word}
+.msg.ok{background:none;color:var(--green)}.msg.err{color:var(--red)}.msg.busy{color:var(--amber)}
+img.preview{max-width:100%;border-radius:14px;margin-top:10px;display:block}
+audio{width:100%;margin-top:10px}
+a.dl{color:var(--blue);font-size:13px}
+pre{background:var(--panel2);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word;margin:8px 0 0;max-height:220px;overflow:auto}
+.banner{background:#fdf3d6;color:#6b4700;border:1px solid #ecd38a;border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:7px 10px;font-size:12px;min-height:34px;border-radius:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.row span{overflow-wrap:break-word;word-wrap:break-word;word-break:break-word;min-width:0}
+label.live{font-size:12px;color:var(--muted);font-weight:400}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -178,235 +156,307 @@ img.preview{border-radius:14px}
 </div>
 </main>
 
+<script src="/js/dashboard.js"></script>
 <script>
-const $ = s => document.querySelector(s);
-let uploadsPath = "uploads";
-let hardwareAllowed = true;
+"use strict";
 
-function h(tag, props, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v);
-  }
-  for (const c of kids.flat()) e.append(c instanceof Node ? c : document.createTextNode(c == null ? "" : c));
-  return e;
-}
-async function api(url, opts) {
-  const r = await fetch(url, opts);
-  let d;
-  try { d = await r.json(); } catch (e) { throw new Error("Bad server response (" + r.status + ")"); }
-  if (!r.ok || d.success === false) throw new Error(d.error || "Request failed");
-  return d;
-}
-function post(url, body) {
-  return api(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})});
-}
-function msg(id, text, kind) { const e = $("#" + id); e.textContent = text || ""; e.className = "msg " + (kind || ""); }
-function fmtBytes(n) {
-  if (!n) return "0 B";
-  const u = ["B", "KB", "MB", "GB"]; let i = 0;
-  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
-  return n.toFixed(i ? 1 : 0) + " " + u[i];
+var uploadsPath = "uploads";
+var hardwareAllowed = true;
+
+function msg(id, text, kind) {
+  var e = $("#" + id);
+  e.textContent = text || "";
+  e.className = "msg " + (kind || "");
 }
 function kvTable(el, obj) {
-  el.replaceChildren();
-  for (const [k, v] of Object.entries(obj)) {
-    el.append(h("tr", {}, h("td", {}, k), h("td", {}, v === null || v === undefined ? "–" : typeof v === "object" ? JSON.stringify(v) : String(v))));
+  clearEl(el);
+  var list = entries(obj);
+  for (var i = 0; i < list.length; i++) {
+    var k = list[i][0], v = list[i][1];
+    el.appendChild(h("tr", {},
+      h("td", {}, k),
+      h("td", {}, v === null || v === undefined ? "–" : typeof v === "object" ? JSON.stringify(v) : String(v))));
   }
 }
 function setBar(pct) {
-  const f = $("#battBar");
+  var f = $("#battBar");
   f.style.width = Math.max(0, Math.min(100, pct || 0)) + "%";
   f.style.background = pct < 20 ? "#ff657b" : pct < 40 ? "#e9b84f" : "#35d69a";
 }
 function setHw(busy) {
-  document.querySelectorAll(".hw").forEach(b => { if (b.id !== "btnStop") b.disabled = busy || !hardwareAllowed; });
+  eachEl(".hw", function (b) {
+    if (b.id !== "btnStop") b.disabled = busy || !hardwareAllowed;
+  });
 }
 
 /* ---------- access ---------- */
-async function loadAccess() {
-  try {
-    const s = await api("/api/status");
+function loadAccess() {
+  return api("/api/status").then(function (s) {
     uploadsPath = s.uploads_path;
     hardwareAllowed = s.hardware_allowed;
-    $("#access").textContent = s.is_local ? "Connected from this phone · full control"
+    $("#access").textContent = s.is_local
+      ? "Connected from this phone · full control"
       : "Connected from another device · read-only unless remote hardware is enabled";
     if (!hardwareAllowed) {
-      const b = $("#banner");
+      var b = $("#banner");
       b.textContent = "Camera, microphone and flashlight are locked because you are not on the phone itself. " +
         "Open this page on the phone, or restart the server with --remote-hardware.";
       b.classList.remove("hidden");
     }
     setHw(false);
-  } catch (e) { $("#access").textContent = "Server error: " + e.message; }
+  }).catch(function (e) {
+    $("#access").textContent = "Server error: " + e.message;
+  });
 }
 
 /* ---------- battery ---------- */
-async function loadBattery() {
-  try {
-    const d = (await api("/api/android/battery")).data;
-    $("#battPct").textContent = (d.percentage ?? "--") + "%";
+function loadBattery() {
+  return api("/api/android/battery").then(function (res) {
+    var d = res.data;
+    var pct = d.percentage !== undefined && d.percentage !== null ? d.percentage : "--";
+    $("#battPct").textContent = pct + "%";
     setBar(d.percentage);
-    kvTable($("#battTable"), {Status: d.status, Plugged: d.plugged, Health: d.health,
+    kvTable($("#battTable"), {
+      Status: d.status,
+      Plugged: d.plugged,
+      Health: d.health,
       Temperature: d.temperature != null ? d.temperature + " °C" : null,
-      Current: d.current != null ? d.current + " µA" : null});
+      Current: d.current != null ? d.current + " µA" : null
+    });
     msg("battMsg", "Updated " + new Date().toLocaleTimeString(), "ok");
-  } catch (e) { msg("battMsg", e.message, "err"); }
+  }).catch(function (e) {
+    msg("battMsg", e.message, "err");
+  });
 }
 
 /* ---------- camera ---------- */
-async function loadCameraInfo() {
+function loadCameraInfo() {
   msg("camMsg", "Reading camera info…", "busy");
-  try {
-    const d = (await api("/api/android/camera")).data;
-    const list = Array.isArray(d) ? d : [];
+  return api("/api/android/camera").then(function (res) {
+    var d = res.data;
+    var list = Array.isArray(d) ? d : [];
     if (list.length) {
-      const sel = $("#camera"); sel.replaceChildren();
-      list.forEach(c => sel.append(h("option", {value: c.id}, "Camera " + c.id + (c.facing ? " (" + c.facing + ")" : ""))));
+      var sel = $("#camera");
+      clearEl(sel);
+      list.forEach(function (c) {
+        sel.appendChild(h("option", { value: c.id }, "Camera " + c.id + (c.facing ? " (" + c.facing + ")" : "")));
+      });
     }
-    const pre = $("#camInfo"); pre.textContent = JSON.stringify(d, null, 2); pre.classList.remove("hidden");
+    var pre = $("#camInfo");
+    pre.textContent = JSON.stringify(d, null, 2);
+    pre.classList.remove("hidden");
     msg("camMsg", list.length + " camera(s) found", "ok");
-  } catch (e) { msg("camMsg", e.message, "err"); }
+  }).catch(function (e) {
+    msg("camMsg", e.message, "err");
+  });
 }
-async function takePhoto() {
+function takePhoto() {
   if (!confirm("Take a photo with camera " + $("#camera").value + "?")) return;
-  setHw(true); msg("camMsg", "Taking photo…", "busy");
-  try {
-    const d = await post("/api/android/capture", {camera: $("#camera").value});
+  setHw(true);
+  msg("camMsg", "Taking photo…", "busy");
+  post("/api/android/capture", { camera: $("#camera").value }).then(function (d) {
     msg("camMsg", "Saved " + d.filename + " (" + fmtBytes(d.size) + ")", "ok");
-    $("#camOut").replaceChildren(h("img", {class: "preview", src: d.url, alt: "Captured photo"}),
-      h("a", {class: "dl", href: d.download}, "⬇ Download photo"));
+    setKids($("#camOut"),
+      h("img", { class: "preview", src: d.url, alt: "Captured photo" }),
+      h("a", { class: "dl", href: d.download }, "⬇ Download photo"));
     loadRecent();
-  } catch (e) { msg("camMsg", e.message, "err"); }
-  setHw(false);
+  }).catch(function (e) {
+    msg("camMsg", e.message, "err");
+  }).then(function () {
+    setHw(false);
+  });
 }
 
 /* ---------- microphone ---------- */
-let recTimer = null;
-async function record() {
-  const seconds = Number($("#duration").value);
+var recTimer = null;
+function record() {
+  var seconds = Number($("#duration").value);
   if (!confirm("Record from the microphone for " + seconds + " seconds?")) return;
-  setHw(true); $("#btnStop").classList.remove("hidden"); $("#micOut").replaceChildren();
-  let left = seconds;
+  setHw(true);
+  $("#btnStop").classList.remove("hidden");
+  clearEl($("#micOut"));
+  var left = seconds;
   msg("micMsg", "Recording… " + left + "s left", "busy");
-  recTimer = setInterval(() => { left = Math.max(0, left - 1); msg("micMsg", left ? "Recording… " + left + "s left" : "Finishing…", "busy"); }, 1000);
-  try {
-    const d = await post("/api/android/microphone", {seconds});
+  recTimer = setInterval(function () {
+    left = Math.max(0, left - 1);
+    msg("micMsg", left ? "Recording… " + left + "s left" : "Finishing…", "busy");
+  }, 1000);
+  post("/api/android/microphone", { seconds: seconds }).then(function (d) {
     msg("micMsg", "Saved " + d.filename + " (" + fmtBytes(d.size) + ")", "ok");
-    $("#micOut").replaceChildren(h("audio", {controls: "", src: d.url}),
-      h("a", {class: "dl", href: d.download}, "⬇ Download recording"));
+    setKids($("#micOut"),
+      h("audio", { controls: "", src: d.url }),
+      h("a", { class: "dl", href: d.download }, "⬇ Download recording"));
     loadRecent();
-  } catch (e) { msg("micMsg", e.message, "err"); }
-  clearInterval(recTimer); $("#btnStop").classList.add("hidden"); setHw(false);
+  }).catch(function (e) {
+    msg("micMsg", e.message, "err");
+  }).then(function () {
+    clearInterval(recTimer);
+    $("#btnStop").classList.add("hidden");
+    setHw(false);
+  });
 }
-async function stopRecording() {
-  try { await post("/api/android/microphone/stop"); msg("micMsg", "Stopping…", "busy"); }
-  catch (e) { msg("micMsg", e.message, "err"); }
+function stopRecording() {
+  post("/api/android/microphone/stop").then(function () {
+    msg("micMsg", "Stopping…", "busy");
+  }).catch(function (e) {
+    msg("micMsg", e.message, "err");
+  });
 }
 
 /* ---------- torch ---------- */
 function showTorch(state) {
-  const p = $("#torchState");
+  var p = $("#torchState");
   p.textContent = state === "unknown" ? "unknown" : "last: " + state;
   p.className = "pill " + (state === "on" ? "ok" : state === "off" ? "bad" : "warn");
 }
-async function torch(state) {
+function torch(state) {
   msg("torchMsg", "Sending…", "busy");
-  try { const d = await post("/api/android/torch", {state}); showTorch(d.state); msg("torchMsg", "Flashlight " + d.state, "ok"); }
-  catch (e) { msg("torchMsg", e.message, "err"); }
+  post("/api/android/torch", { state: state }).then(function (d) {
+    showTorch(d.state);
+    msg("torchMsg", "Flashlight " + d.state, "ok");
+  }).catch(function (e) {
+    msg("torchMsg", e.message, "err");
+  });
 }
-async function loadTorch() { try { showTorch((await api("/api/android/torch")).state); } catch (e) {} }
+function loadTorch() {
+  return api("/api/android/torch").then(function (d) { showTorch(d.state); }).catch(function () {});
+}
 
 /* ---------- wifi / volume / sensors ---------- */
-async function loadWifi() {
-  try {
-    const d = (await api("/api/android/wifi")).data;
-    kvTable($("#wifiTable"), {SSID: d.ssid, BSSID: d.bssid, "IP address": d.ip, "Link speed": d.link_speed_mbps != null ? d.link_speed_mbps + " Mbps" : null,
-      "Signal (RSSI)": d.rssi != null ? d.rssi + " dBm" : null, Frequency: d.frequency_mhz != null ? d.frequency_mhz + " MHz" : null, State: d.supplicant_state});
+function loadWifi() {
+  return api("/api/android/wifi").then(function (res) {
+    var d = res.data;
+    kvTable($("#wifiTable"), {
+      SSID: d.ssid,
+      BSSID: d.bssid,
+      "IP address": d.ip,
+      "Link speed": d.link_speed_mbps != null ? d.link_speed_mbps + " Mbps" : null,
+      "Signal (RSSI)": d.rssi != null ? d.rssi + " dBm" : null,
+      Frequency: d.frequency_mhz != null ? d.frequency_mhz + " MHz" : null,
+      State: d.supplicant_state
+    });
     msg("wifiMsg", /unknown/i.test(String(d.ssid)) ? "SSID hidden: grant Termux:API the Location permission." : "", "busy");
-  } catch (e) { msg("wifiMsg", e.message, "err"); }
+  }).catch(function (e) {
+    msg("wifiMsg", e.message, "err");
+  });
 }
-async function loadVolume() {
-  try {
-    const d = (await api("/api/android/volume")).data;
-    const box = $("#volList"); box.replaceChildren();
-    (Array.isArray(d) ? d : []).forEach(v => {
-      const pct = v.max_volume ? Math.round(100 * v.volume / v.max_volume) : 0;
-      box.append(h("div", {}, h("div", {class: "row"}, h("span", {}, v.stream), h("span", {}, v.volume + " / " + v.max_volume)),
-        h("div", {class: "bar"}, h("div", {class: "fill", style: "width:" + pct + "%"}))));
+function loadVolume() {
+  return api("/api/android/volume").then(function (res) {
+    var d = res.data;
+    var box = $("#volList");
+    clearEl(box);
+    (Array.isArray(d) ? d : []).forEach(function (v) {
+      var pct = v.max_volume ? Math.round(100 * v.volume / v.max_volume) : 0;
+      box.appendChild(h("div", {},
+        h("div", { class: "row" }, h("span", {}, v.stream), h("span", {}, v.volume + " / " + v.max_volume)),
+        h("div", { class: "bar" }, h("div", { class: "fill", style: "width:" + pct + "%" }))));
     });
     msg("volMsg", "", "");
-  } catch (e) { msg("volMsg", e.message, "err"); }
+  }).catch(function (e) {
+    msg("volMsg", e.message, "err");
+  });
 }
-async function loadSensors() {
+function loadSensors() {
   msg("sensMsg", "Listing sensors…", "busy");
-  try {
-    const names = (await api("/api/android/sensors")).data.sensors || [];
-    const box = $("#sensorChips"); box.replaceChildren();
-    names.forEach(n => box.append(h("button", {onclick: () => readSensor(n)}, n)));
+  return api("/api/android/sensors").then(function (res) {
+    var names = (res.data && res.data.sensors) || [];
+    var box = $("#sensorChips");
+    clearEl(box);
+    names.forEach(function (n) {
+      box.appendChild(h("button", { onclick: function () { readSensor(n); } }, n));
+    });
     msg("sensMsg", names.length + " sensors · tap one to read it", "ok");
-  } catch (e) { msg("sensMsg", e.message, "err"); }
+  }).catch(function (e) {
+    msg("sensMsg", e.message, "err");
+  });
 }
-async function readSensor(name) {
+function readSensor(name) {
   msg("sensMsg", "Reading " + name + "…", "busy");
-  try {
-    const d = (await api("/api/android/sensors?read=" + encodeURIComponent(name))).data;
-    const pre = $("#sensorOut"); pre.textContent = JSON.stringify(d, null, 2); pre.classList.remove("hidden");
+  return api("/api/android/sensors?read=" + encodeURIComponent(name)).then(function (res) {
+    var pre = $("#sensorOut");
+    pre.textContent = JSON.stringify(res.data, null, 2);
+    pre.classList.remove("hidden");
     msg("sensMsg", "", "");
-  } catch (e) { msg("sensMsg", e.message, "err"); }
+  }).catch(function (e) {
+    msg("sensMsg", e.message, "err");
+  });
 }
 
 /* ---------- recent files / diagnostics ---------- */
-async function loadRecent() {
-  const box = $("#recent");
-  try {
-    const d = await api("/api/files?path=" + encodeURIComponent(uploadsPath));
-    const media = d.files.filter(f => !f.directory && /^(photo_|recording_)/.test(f.name))
-      .sort((a, b) => b.modified - a.modified).slice(0, 8);
-    box.replaceChildren();
+function loadRecent() {
+  var box = $("#recent");
+  return api("/api/files?path=" + encodeURIComponent(uploadsPath)).then(function (d) {
+    var media = d.files.filter(function (f) {
+      return !f.directory && /^(photo_|recording_)/.test(f.name);
+    }).sort(function (a, b) {
+      return b.modified - a.modified;
+    }).slice(0, 8);
+    clearEl(box);
     if (!media.length) { box.textContent = "Nothing captured yet."; return; }
-    media.forEach(f => {
-      const p = (d.path ? d.path + "/" : "") + f.name;
-      box.append(h("div", {class: "row"}, h("span", {}, f.name + " · " + fmtBytes(f.size)),
-        h("span", {}, h("a", {class: "dl", href: "/api/download?path=" + encodeURIComponent(p) + "&inline=1", target: "_blank"}, "View"), " ",
-          h("a", {class: "dl", href: "/api/download?path=" + encodeURIComponent(p)}, "⬇"))));
+    media.forEach(function (f) {
+      var p = (d.path ? d.path + "/" : "") + f.name;
+      box.appendChild(h("div", { class: "row" },
+        h("span", {}, f.name + " · " + fmtBytes(f.size)),
+        h("span", {},
+          h("a", { class: "dl", href: "/api/download?path=" + encodeURIComponent(p) + "&inline=1", target: "_blank" }, "View"),
+          " ",
+          h("a", { class: "dl", href: "/api/download?path=" + encodeURIComponent(p) }, "⬇"))));
     });
-  } catch (e) { box.textContent = e.message; }
+  }).catch(function (e) {
+    box.textContent = e.message;
+  });
 }
-async function loadTools() {
-  const box = $("#tools");
-  try {
-    const d = (await api("/api/android/tools")).data;
-    box.replaceChildren();
-    Object.entries(d).forEach(([n, ok]) => box.append(h("div", {class: "row"}, h("span", {}, n), h("span", {class: "pill " + (ok ? "ok" : "bad")}, ok ? "installed" : "missing"))));
-  } catch (e) { box.textContent = e.message; }
+function loadTools() {
+  var box = $("#tools");
+  return api("/api/android/tools").then(function (res) {
+    clearEl(box);
+    var list = entries(res.data);
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i][0], ok = list[i][1];
+      box.appendChild(h("div", { class: "row" },
+        h("span", {}, n),
+        h("span", { class: "pill " + (ok ? "ok" : "bad") }, ok ? "installed" : "missing")));
+    }
+  }).catch(function (e) {
+    box.textContent = e.message;
+  });
 }
 
 /* ---------- start ---------- */
-(async function init() {
-  await loadAccess();
-  loadBattery(); loadWifi(); loadVolume(); loadTorch(); loadRecent(); loadTools();
-  setInterval(() => { if (!document.hidden && $("#liveBattery").checked) loadBattery(); }, 10000);
-})();
+loadAccess().then(function () {
+  loadBattery();
+  loadWifi();
+  loadVolume();
+  loadTorch();
+  loadRecent();
+  loadTools();
+  setInterval(function () {
+    if (!document.hidden && $("#liveBattery").checked) loadBattery();
+  }, 10000);
+});
 </script>
 <script>
+"use strict";
 /* ---------- apps ---------- */
-async function appAction(action) {
-  const id = $("#appPick").value;
+function appAction(action) {
+  var id = $("#appPick").value;
   if (action === "stop" && !confirm("Force close " + id + "?")) return;
   msg("appMsg", action === "start" ? "Opening…" : "Closing…", "busy");
-  try {
-    const d = await post("/api/android/app", {app: id, action});
+  post("/api/android/app", { app: id, action: action }).then(function (d) {
     msg("appMsg", (action === "start" ? "Open request sent: " : "Closed: ") + d.app, "ok");
-  } catch (e) { msg("appMsg", e.message, "err"); }
+  }).catch(function (e) {
+    msg("appMsg", e.message, "err");
+  });
 }
-$("#appStart").addEventListener("click", () => appAction("start"));
-$("#appStop").addEventListener("click", () => appAction("stop"));
+$("#appStart").addEventListener("click", function () { appAction("start"); });
+$("#appStop").addEventListener("click", function () { appAction("stop"); });
 api("/api/android/apps")
-  .then(r => r.data.forEach(a => $("#appPick").append(h("option", {value: a.id}, a.name))))
-  .catch(e => msg("appMsg", e.message, "err"));
+  .then(function (r) {
+    r.data.forEach(function (a) {
+      $("#appPick").appendChild(h("option", { value: a.id }, a.name));
+    });
+  })
+  .catch(function (e) { msg("appMsg", e.message, "err"); });
 </script>
 </body>
 </html>

@@ -1,0 +1,31 @@
+nas-dashboard/
+│
+├── server.py
+├── config.py
+│
+├── core/
+│   ├── auth.py
+│   ├── storage.py
+│   ├── system.py
+│   └── security.py
+│
+├── api/
+│   ├── files.py
+│   ├── uploads.py
+│   └── android.py
+│
+├── services/
+│   ├── termux.py
+│   └── monitoring.py
+│
+├── www/
+│   ├── index.html
+│   ├── android.html
+│   ├── css/
+│   └── js/
+│
+├── tests/
+│
+├── requirements.txt
+├── README.md
+└── LICENSE

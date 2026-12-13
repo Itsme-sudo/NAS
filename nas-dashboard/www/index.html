@@ -5,31 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220">
 <title>Android NAS</title>
+<link rel="stylesheet" href="/css/dashboard.css">
 <style>
 :root{
   --bg:#0b1220; --bg2:#0f172a; --panel:#141f35; --panel2:#1a2742; --text:#eaf1ff; --muted:#8fa3c4;
   --border:#263554; --accent:#5b9cff; --accent2:#8b7bff; --green:#35d69a; --amber:#f0b84a; --red:#ff6b82;
   --shadow:0 10px 30px rgba(0,0,0,.35); --radius:16px;
+  --accent-glow:rgba(91,156,255,.14); --accent-border:rgba(91,156,255,.45);
+  --header-bg:rgba(11,18,32,.84); --selbar-bg:#1c2d4d; --selected-bg:rgba(91,156,255,.12);
+  --chk-bg:rgba(11,18,32,.72); --drop-bg:rgba(11,18,32,.84);
 }
 [data-theme="light"]{
   --bg:#f2f5fb; --bg2:#e8edf7; --panel:#ffffff; --panel2:#f1f5fc; --text:#16213a; --muted:#5d6f8f;
   --border:#d6deee; --accent:#2f6fe0; --accent2:#6a55e6; --green:#12a874; --amber:#c98a10; --red:#d93a55;
   --shadow:0 10px 30px rgba(30,50,90,.12);
+  --accent-glow:rgba(47,111,224,.12); --accent-border:rgba(47,111,224,.45);
+  --header-bg:rgba(242,245,251,.88); --selbar-bg:#dde8fb; --selected-bg:rgba(47,111,224,.10);
+  --chk-bg:rgba(242,245,251,.80); --drop-bg:rgba(242,245,251,.88);
 }
-*{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(1200px 500px at 10% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent),var(--bg);
-  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45;min-height:100vh}
+body{background:radial-gradient(1200px 500px at 10% -10%,var(--accent-glow),transparent),var(--bg);
+  color:var(--text);line-height:1.45;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.hidden{display:none!important}
 
 /* header */
-header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);
+header{position:sticky;top:0;z-index:20;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--header-bg);
   border-bottom:1px solid var(--border)}
 .bar{max-width:1150px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
 .brand{font-weight:800;font-size:18px;letter-spacing:.2px;display:flex;align-items:center;gap:9px}
-.brand .logo{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:17px}
+.brand .logo{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:17px}
 nav{display:flex;gap:4px;margin-left:8px}
 nav a{padding:7px 13px;border-radius:999px;font-size:13px;text-decoration:none;color:var(--muted)}
 nav a.active{background:var(--panel2);color:var(--text)}
@@ -39,8 +44,8 @@ nav a:hover{color:var(--text)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 transparent}
 .dot.ok{background:var(--green);animation:pulse 2s infinite}
 .dot.err{background:var(--red)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--panel);display:grid;place-items:center;font-size:16px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,214,154,.55)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:16px}
 .iconbtn:hover{border-color:var(--accent)}
 
 main{max-width:1150px;margin:auto;padding:18px 16px 60px}
@@ -48,24 +53,29 @@ h2.sec{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted
 h2.sec::after{content:"";height:1px;background:var(--border);flex:1}
 
 /* cards & gauges */
-.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid4{display:flex;flex-wrap:wrap;margin:-7px}
+.grid4>.card{flex:1 1 240px;margin:7px}
+@supports (display:grid){
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0}
+  .grid4>.card{margin:0}
+}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0;transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.card:hover{transform:translateY(-2px);border-color:var(--accent-border)}
 .gauge{display:flex;align-items:center;gap:14px}
 .ring{position:relative;width:84px;height:84px;flex-shrink:0}
 .ring svg{width:100%;height:100%}
 .ring .trk{fill:none;stroke:var(--panel2);stroke-width:8}
 .ring .arc{fill:none;stroke:var(--green);stroke-width:8;stroke-linecap:round;stroke-dasharray:0 214;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),stroke .3s}
-.ring .gv{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:16px}
+.ring .gv{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
 .gmeta{min-width:0;flex:1}
 .glabel{font-size:12px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
-.gsub{font-size:12px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.gsub{font-size:12px;color:var(--muted);margin-top:3px;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word}
 .spark{width:100%;height:26px;margin-top:8px;display:block}
 .spark polyline{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.bigval{font-size:22px;font-weight:800;overflow-wrap:anywhere}
+.bigval{font-size:22px;font-weight:800;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px;margin:0 8px 8px 0}
 .chip .d{width:8px;height:8px;border-radius:50%;background:var(--red)}
 .chip.on .d{background:var(--green)}
 .chip small{color:var(--muted)}
@@ -94,26 +104,30 @@ select.sel{background:var(--bg2);border:1px solid var(--border);border-radius:11
 .crumbs a{color:var(--accent);cursor:pointer;padding:2px 6px;border-radius:6px}
 .crumbs a:hover{background:var(--panel2)}
 .crumbs .sepr{color:var(--muted)}
-.selbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:color-mix(in srgb,var(--accent) 16%,var(--panel));border-bottom:1px solid var(--border);font-size:13px}
+.selbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--selbar-bg);border-bottom:1px solid var(--border);font-size:13px}
 .files{padding:8px}
 .files.list .item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;cursor:pointer}
 .files.list .item:hover{background:var(--panel2)}
 .files.list .thumb{width:44px;height:44px;border-radius:10px;flex-shrink:0}
-.files.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.files.grid .item{position:relative;border:1px solid var(--border);border-radius:14px;padding:10px;cursor:pointer;background:var(--bg2);display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+.files.grid{display:flex;flex-wrap:wrap}
+.files.grid .item{position:relative;border:1px solid var(--border);border-radius:14px;padding:10px;cursor:pointer;background:var(--bg2);display:flex;flex-direction:column;gap:8px;width:calc(50% - 10px);margin:5px;transition:transform .15s,border-color .15s}
+@supports (display:grid){
+  .files.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .files.grid .item{width:auto;margin:0}
+}
 .files.grid .item:hover{transform:translateY(-3px);border-color:var(--accent)}
-.files.grid .thumb{width:100%;aspect-ratio:1/1;border-radius:10px}
-.thumb{background:var(--panel2);display:grid;place-items:center;font-size:24px;overflow:hidden}
+.files.grid .thumb{width:100%;height:130px;border-radius:10px}
+.thumb{background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden}
 .files.grid .thumb{font-size:42px}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .main{min-width:0;flex:1}
 .name{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .files.grid .name{font-size:13px}
 .meta{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item.selected{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.item.selected{outline:2px solid var(--accent);background:var(--selected-bg)}
 .chk{display:flex;align-items:center}
-.chk input{width:18px;height:18px;accent-color:var(--accent)}
-.files.grid .chk{position:absolute;top:14px;left:14px;z-index:2;background:color-mix(in srgb,var(--bg) 70%,transparent);border-radius:6px;padding:2px}
+.chk input{width:18px;height:18px}
+.files.grid .chk{position:absolute;top:14px;left:14px;z-index:2;background:var(--chk-bg);border-radius:6px;padding:2px}
 .acts{display:flex;gap:4px;flex-shrink:0}
 .files.grid .acts{justify-content:flex-end}
 .empty{text-align:center;padding:50px 10px;color:var(--muted)}
@@ -122,18 +136,18 @@ select.sel{background:var(--bg2);border:1px solid var(--border);border-radius:11
 @keyframes sh{to{background-position:-200% 0}}
 
 /* drop overlay */
-.drop{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(4px);display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .15s}
+.drop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:var(--drop-bg);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .15s}
 .drop.show{opacity:1}
 .drop div{border:3px dashed var(--accent);border-radius:24px;padding:50px 70px;font-size:20px;font-weight:700;text-align:center}
 
 /* toasts */
-.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,420px)}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;width:92vw;max-width:420px}
 .toast{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:11px 14px;box-shadow:var(--shadow);font-size:13px;width:100%;animation:up .25s ease}
 .toast.ok{border-left-color:var(--green)}.toast.err{border-left-color:var(--red)}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* upload queue */
-.uq{position:fixed;right:14px;bottom:14px;z-index:80;width:min(92vw,330px);background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.uq{position:fixed;right:14px;bottom:14px;z-index:80;width:92vw;max-width:330px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 .uq h4{margin:0;padding:10px 14px;font-size:13px;background:var(--panel2);display:flex;justify-content:space-between;align-items:center}
 .uq .list{max-height:220px;overflow:auto;padding:6px 14px 10px}
 .uq .u{font-size:12px;padding:6px 0}
@@ -144,21 +158,21 @@ select.sel{background:var(--bg2);border:1px solid var(--border);border-radius:11
 .u.done .pb i{background:var(--green)}.u.fail .pb i{background:var(--red)}
 
 /* modals */
-.overlay{position:fixed;inset:0;z-index:70;background:rgba(5,9,18,.66);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;animation:fade .15s}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;background:rgba(5,9,18,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .15s}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;width:min(100%,400px);box-shadow:var(--shadow);animation:up .2s}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;width:100%;max-width:400px;box-shadow:var(--shadow);animation:up .2s}
 .modal h3{margin:0 0 8px}
-.modal p{margin:0 0 14px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.modal p{margin:0 0 14px;color:var(--muted);font-size:14px;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word}
 .modal input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;outline:none}
 .modal input:focus{border-color:var(--accent)}
 .modal .row{display:flex;justify-content:flex-end;gap:8px}
-.viewer{position:fixed;inset:0;z-index:75;background:rgba(3,6,14,.92);display:flex;flex-direction:column;animation:fade .15s}
+.viewer{position:fixed;top:0;right:0;bottom:0;left:0;z-index:75;background:rgba(3,6,14,.92);display:flex;flex-direction:column;animation:fade .15s}
 .vbar{display:flex;align-items:center;gap:8px;padding:12px 14px;color:#fff}
 .vbar .vt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.vbody{flex:1;display:grid;place-items:center;min-height:0;padding:8px 54px;position:relative;color:#fff}
+.vbody{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px 54px;position:relative;color:#fff}
 .vbody img,.vbody video{max-width:100%;max-height:100%;border-radius:10px}
-.vbody audio{width:min(92%,520px)}
-.vbody pre{max-width:100%;max-height:100%;overflow:auto;background:#0b1220;padding:14px;border-radius:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;width:min(100%,900px)}
+.vbody audio{width:92%;max-width:520px}
+.vbody pre{max-width:900px;max-height:100%;overflow:auto;background:#0b1220;padding:14px;border-radius:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word;margin:0;width:100%}
 .vnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px}
 .vnav.l{left:6px}.vnav.r{right:6px}
 .vnav:hover{background:rgba(255,255,255,.28)}
@@ -229,162 +243,173 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 30px}
 <div class="toasts" id="toasts"></div>
 <div class="uq hidden" id="uq"><h4><span id="uqTitle">Uploads</span><button class="btn sm ghost" id="uqClose">✕</button></h4><div class="list" id="uqList"></div></div>
 
+<script src="/js/dashboard.js"></script>
 <script>
 "use strict";
-const $ = s => document.querySelector(s);
 
-/* ---------- helpers ---------- */
-function h(tag, props, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v);
-  }
-  for (const c of kids.flat()) e.append(c instanceof Node ? c : document.createTextNode(c == null ? "" : c));
-  return e;
-}
-function pref(k, d) { try { const v = localStorage.getItem("nas-" + k); return v === null ? d : v; } catch (e) { return d; } }
-function setPref(k, v) { try { localStorage.setItem("nas-" + k, v); } catch (e) {} }
-async function api(url, opts) {
-  const r = await fetch(url, opts);
-  let d;
-  try { d = await r.json(); } catch (e) { throw new Error("Bad server response (" + r.status + ")"); }
-  if (!r.ok || d.success === false) throw new Error(d.error || "Request failed");
-  return d;
-}
-const post = (url, body) => api(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-function fmtBytes(n) {
-  if (!n) return "0 B";
-  const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0;
-  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
-  return n.toFixed(i ? 1 : 0) + " " + u[i];
-}
-function fmtDate(t) { return t ? new Date(t * 1000).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : ""; }
-const join = (a, b) => a ? a + "/" + b : b;
-const dlUrl = (p, inline) => "/api/download?path=" + encodeURIComponent(p) + (inline ? "&inline=1" : "");
-function color(p) { return p > 85 ? "var(--red)" : p > 65 ? "var(--amber)" : "var(--green)"; }
+function joinPath(a, b) { return a ? a + "/" + b : b; }
+function dlUrl(p, inline) { return "/api/download?path=" + encodeURIComponent(p) + (inline ? "&inline=1" : ""); }
+function gaugeColor(p) { return p > 85 ? "var(--red)" : p > 65 ? "var(--amber)" : "var(--green)"; }
 
 /* ---------- toasts ---------- */
 function toast(text, kind, ms) {
-  const t = h("div", {class: "toast " + (kind || "")}, text);
-  $("#toasts").append(t);
-  setTimeout(() => t.remove(), ms || 3500);
+  var t = h("div", { class: "toast " + (kind || "") }, text);
+  $("#toasts").appendChild(t);
+  setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, ms || 3500);
 }
 
 /* ---------- theme ---------- */
 function applyTheme(t) {
-  document.documentElement.dataset.theme = t;
+  document.documentElement.setAttribute("data-theme", t);
   $("#themeBtn").textContent = t === "dark" ? "🌙" : "☀️";
   setPref("theme", t);
 }
 applyTheme(pref("theme", "dark"));
-$("#themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("#themeBtn").onclick = function () {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+};
 
 /* ---------- modal dialogs ---------- */
-let closeTop = null;
+var closeTop = null;
 function modal(content) {
-  return new Promise(resolve => {
-    const ov = h("div", {class: "overlay"});
-    const done = v => { ov.remove(); closeTop = null; resolve(v); };
-    ov.addEventListener("mousedown", e => { if (e.target === ov) done(null); });
-    ov.append(h("div", {class: "modal"}, content(done)));
-    document.body.append(ov);
-    closeTop = () => done(null);
-    const inp = ov.querySelector("input"); if (inp) { inp.focus(); inp.select(); }
+  return new Promise(function (resolve) {
+    var ov = h("div", { class: "overlay" });
+    var done = function (v) {
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+      closeTop = null;
+      resolve(v);
+    };
+    ov.addEventListener("mousedown", function (e) { if (e.target === ov) done(null); });
+    ov.appendChild(h("div", { class: "modal" }, content(done)));
+    document.body.appendChild(ov);
+    closeTop = function () { done(null); };
+    var inp = ov.querySelector("input");
+    if (inp) { inp.focus(); inp.select(); }
   });
 }
 function confirmBox(title, text, okLabel) {
-  return modal(done => [h("h3", {}, title), h("p", {}, text),
-    h("div", {class: "row"}, h("button", {class: "btn ghost", onclick: () => done(false)}, "Cancel"),
-      h("button", {class: "btn danger", onclick: () => done(true)}, okLabel || "Delete"))]).then(v => v === true);
+  return modal(function (done) {
+    return [
+      h("h3", {}, title),
+      h("p", {}, text),
+      h("div", { class: "row" },
+        h("button", { class: "btn ghost", onclick: function () { done(false); } }, "Cancel"),
+        h("button", { class: "btn danger", onclick: function () { done(true); } }, okLabel || "Delete"))
+    ];
+  }).then(function (v) { return v === true; });
 }
 function promptBox(title, label, value) {
-  return modal(done => {
-    const inp = h("input", {type: "text", value: value || "", placeholder: label});
-    inp.addEventListener("keydown", e => { if (e.key === "Enter") done(inp.value.trim() || null); });
-    return [h("h3", {}, title), inp, h("div", {class: "row"},
-      h("button", {class: "btn ghost", onclick: () => done(null)}, "Cancel"),
-      h("button", {class: "btn", onclick: () => done(inp.value.trim() || null)}, "Create"))];
+  return modal(function (done) {
+    var inp = h("input", { type: "text", value: value || "", placeholder: label });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") done(inp.value.trim() || null);
+    });
+    return [
+      h("h3", {}, title),
+      inp,
+      h("div", { class: "row" },
+        h("button", { class: "btn ghost", onclick: function () { done(null); } }, "Cancel"),
+        h("button", { class: "btn", onclick: function () { done(inp.value.trim() || null); } }, "Create"))
+    ];
   });
 }
 
 /* ---------- system status ---------- */
-const hist = {cpu: [], ram: []};
+var hist = { cpu: [], ram: [] };
 function setRing(id, p) {
-  const arc = $("#" + id);
+  var arc = $("#" + id);
   arc.style.strokeDasharray = (213.6 * Math.max(0, Math.min(100, p)) / 100) + " 214";
-  arc.style.stroke = color(p);
+  arc.style.stroke = gaugeColor(p);
 }
 function spark(id, arr, v) {
   if (v == null) return;
-  arr.push(v); if (arr.length > 30) arr.shift();
-  const pts = arr.map((x, i) => (arr.length === 1 ? 0 : i * 100 / (arr.length - 1)).toFixed(1) + "," + (22 - 20 * x / 100).toFixed(1));
+  arr.push(v);
+  if (arr.length > 30) arr.shift();
+  var pts = arr.map(function (x, i) {
+    return (arr.length === 1 ? 0 : i * 100 / (arr.length - 1)).toFixed(1) + "," + (22 - 20 * x / 100).toFixed(1);
+  });
   $("#" + id).setAttribute("points", pts.join(" "));
 }
-let lastOk = 0;
-async function refresh() {
+
+var cwd = "", items = [], searching = false, maxUpload = 200 * 1048576, uploadsPath = "";
+var view = pref("view", "list"), sortKey = pref("sort", "name");
+var selected = new Set();
+
+function refresh() {
   if (document.hidden) return;
-  try {
-    const d = await api("/api/status");
-    lastOk = Date.now();
+  api("/api/status").then(function (d) {
     $("#dot").className = "dot ok";
     $("#conn").textContent = (d.is_local ? "On this phone" : "Remote device") + " · " + d.time.slice(11);
-    maxUpload = d.max_upload; uploadsPath = d.uploads_path;
+    maxUpload = d.max_upload;
+    uploadsPath = d.uploads_path;
     $("#foot").textContent = "Termux NAS · max " + fmtBytes(d.max_upload) + " per upload · port " + d.port;
 
     if (d.cpu === null) {
       $("#cpu").textContent = d.load !== null ? d.load : "N/A";
       $("#cpuNote").textContent = d.load !== null ? "Load average (CPU % blocked by Android)" : "Blocked by Android";
       setRing("cpuArc", 0);
-    } else { $("#cpu").textContent = Math.round(d.cpu) + "%"; $("#cpuNote").textContent = "Processor load"; setRing("cpuArc", d.cpu); spark("cpuSpark", hist.cpu, d.cpu); }
+    } else {
+      $("#cpu").textContent = Math.round(d.cpu) + "%";
+      $("#cpuNote").textContent = "Processor load";
+      setRing("cpuArc", d.cpu);
+      spark("cpuSpark", hist.cpu, d.cpu);
+    }
     if (d.memory && d.memory.total) {
       $("#ram").textContent = Math.round(d.memory.percent) + "%";
       $("#ramNote").textContent = fmtBytes(d.memory.used) + " of " + fmtBytes(d.memory.total);
-      setRing("ramArc", d.memory.percent); spark("ramSpark", hist.ram, d.memory.percent);
+      setRing("ramArc", d.memory.percent);
+      spark("ramSpark", hist.ram, d.memory.percent);
     }
-    const s = d.storage["Internal storage"];
+    var s = d.storage["Internal storage"];
     if (s && !s.error) {
       $("#sto").textContent = Math.round(s.percent) + "%";
       $("#stoNote").textContent = fmtBytes(s.free) + " free of " + fmtBytes(s.total);
       setRing("stoArc", s.percent);
     }
-    const hm = d.storage["Termux home"];
+    var hm = d.storage["Termux home"];
     $("#stoHome").textContent = hm && !hm.error ? "Termux home: " + fmtBytes(hm.used) + " used · " + fmtBytes(hm.free) + " free" : "";
     $("#ip").textContent = d.network.ip;
     $("#iface").textContent = d.network.interface + " · port " + d.port;
     $("#uptime").textContent = d.uptime;
     $("#host").textContent = d.network.hostname + " · " + d.python;
-    const sv = $("#services"); sv.replaceChildren();
-    for (const [name, x] of Object.entries(d.services)) {
-      sv.append(h("div", {class: "chip " + (x.status === "ONLINE" ? "on" : "")}, h("span", {class: "d"}), name, h("small", {}, ":" + x.port)));
+    var sv = $("#services");
+    clearEl(sv);
+    var svcList = entries(d.services);
+    for (var i = 0; i < svcList.length; i++) {
+      var name = svcList[i][0], x = svcList[i][1];
+      sv.appendChild(h("div", { class: "chip " + (x.status === "ONLINE" ? "on" : "") },
+        h("span", { class: "d" }), name, h("small", {}, ":" + x.port)));
     }
-  } catch (e) {
+  }).catch(function (e) {
     $("#dot").className = "dot err";
     $("#conn").textContent = "Offline: " + e.message;
-  }
+  });
 }
 
 /* ---------- file manager state ---------- */
-let cwd = "", items = [], searching = false, maxUpload = 200 * 1048576, uploadsPath = "";
-let view = pref("view", "list"), sortKey = pref("sort", "name");
-const selected = new Set();
-
-const EXT = {
-  image: "jpg jpeg png gif webp bmp heic svg", audio: "mp3 m4a aac wav ogg flac opus amr", video: "mp4 mkv webm mov avi 3gp",
-  text: "txt md json log csv xml yml yaml ini py js sh html css conf", pdf: "pdf", archive: "zip rar 7z tar gz",
-  apk: "apk", doc: "doc docx xls xlsx ppt pptx odt"
+var EXT = {
+  image: "jpg jpeg png gif webp bmp heic svg",
+  audio: "mp3 m4a aac wav ogg flac opus amr",
+  video: "mp4 mkv webm mov avi 3gp",
+  text: "txt md json log csv xml yml yaml ini py js sh html css conf",
+  pdf: "pdf",
+  archive: "zip rar 7z tar gz",
+  apk: "apk",
+  doc: "doc docx xls xlsx ppt pptx odt"
 };
 function kind(name) {
-  const e = (name.split(".").pop() || "").toLowerCase();
-  for (const [k, v] of Object.entries(EXT)) if (v.split(" ").includes(e)) return k;
+  var e = (name.split(".").pop() || "").toLowerCase();
+  var list = entries(EXT);
+  for (var i = 0; i < list.length; i++) {
+    if (list[i][1].split(" ").indexOf(e) !== -1) return list[i][0];
+  }
   return "file";
 }
-const ICON = {folder: "📁", image: "🖼", audio: "🎵", video: "🎬", text: "📄", pdf: "📕", archive: "🗜", apk: "🤖", doc: "📊", file: "📄"};
+var ICON = { folder: "📁", image: "🖼", audio: "🎵", video: "🎬", text: "📄", pdf: "📕", archive: "🗜", apk: "🤖", doc: "📊", file: "📄" };
 
 function sorted(list) {
-  const a = list.slice();
-  a.sort((x, y) => {
+  var a = list.slice();
+  a.sort(function (x, y) {
     if (x.directory !== y.directory) return x.directory ? -1 : 1;
     if (sortKey === "date") return y.modified - x.modified;
     if (sortKey === "size") return y.size - x.size;
@@ -393,13 +418,24 @@ function sorted(list) {
   return a;
 }
 function renderCrumbs() {
-  const box = $("#crumbs"); box.replaceChildren();
-  if (searching) { box.append("Search results in ", h("a", {onclick: () => { $("#q").value = ""; loadFiles(cwd); }}, "/" + cwd), " · ", h("a", {onclick: () => { $("#q").value = ""; loadFiles(cwd); }}, "clear")); return; }
-  box.append(h("a", {onclick: () => loadFiles("")}, "🏠 Storage"));
-  let acc = "";
-  cwd.split("/").filter(Boolean).forEach(part => {
-    acc = join(acc, part); const t = acc;
-    box.append(h("span", {class: "sepr"}, "›"), h("a", {onclick: () => loadFiles(t)}, part));
+  var box = $("#crumbs");
+  clearEl(box);
+  if (searching) {
+    setKids(box,
+      "Search results in ",
+      h("a", { onclick: function () { $("#q").value = ""; loadFiles(cwd); } }, "/" + cwd),
+      " · ",
+      h("a", { onclick: function () { $("#q").value = ""; loadFiles(cwd); } }, "clear")
+    );
+    return;
+  }
+  box.appendChild(h("a", { onclick: function () { loadFiles(""); } }, "🏠 Storage"));
+  var acc = "";
+  cwd.split("/").filter(Boolean).forEach(function (part) {
+    acc = joinPath(acc, part);
+    var t = acc;
+    box.appendChild(h("span", { class: "sepr" }, "›"));
+    box.appendChild(h("a", { onclick: function () { loadFiles(t); } }, part));
   });
 }
 function updateSelBar() {
@@ -407,187 +443,326 @@ function updateSelBar() {
   $("#selCount").textContent = selected.size + " selected";
 }
 function render() {
-  const box = $("#files");
+  var box = $("#files");
   box.className = "files " + view;
   $("#vList").classList.toggle("on", view === "list");
   $("#vGrid").classList.toggle("on", view === "grid");
-  box.replaceChildren();
+  clearEl(box);
   if (!items.length) {
     box.className = "files";
-    box.append(h("div", {class: "empty"}, h("div", {class: "big"}, searching ? "🔎" : "📭"), searching ? "No matches found." : "This folder is empty. Drop files here to upload."));
+    box.appendChild(h("div", { class: "empty" },
+      h("div", { class: "big" }, searching ? "🔎" : "📭"),
+      searching ? "No matches found." : "This folder is empty. Drop files here to upload."));
     return;
   }
-  sorted(items).forEach(f => box.append(itemEl(f)));
+  sorted(items).forEach(function (f) { box.appendChild(itemEl(f)); });
 }
 function itemEl(f) {
-  const k = f.directory ? "folder" : kind(f.name);
-  const thumb = h("div", {class: "thumb"});
-  if (k === "image" && f.size < 8 * 1048576) thumb.append(h("img", {src: dlUrl(f.path, true), loading: "lazy", alt: "", onerror: function () { this.replaceWith(document.createTextNode(ICON.image)); }}));
-  else thumb.append(ICON[k]);
-  const chk = h("label", {class: "chk", onclick: e => e.stopPropagation()},
-    h("input", {type: "checkbox", onchange: e => { e.target.checked ? selected.add(f.path) : selected.delete(f.path); el.classList.toggle("selected", e.target.checked); updateSelBar(); }}));
-  if (selected.has(f.path)) chk.firstChild.checked = true;
-  const acts = h("div", {class: "acts"});
-  if (!f.directory) acts.append(h("button", {class: "btn sm ghost", title: "Download", onclick: e => { e.stopPropagation(); location.href = dlUrl(f.path); }}, "⬇"));
-  acts.append(h("button", {class: "btn sm ghost", title: "Delete", onclick: e => { e.stopPropagation(); deleteMany([f]); }}, "🗑"));
-  const meta = (f.directory ? "Folder" : fmtBytes(f.size)) + " · " + fmtDate(f.modified) + (searching ? " · /" + f.path : "");
-  const el = h("div", {class: "item" + (selected.has(f.path) ? " selected" : ""), onclick: () => f.directory ? loadFiles(f.path) : openViewer(f)},
-    chk, thumb, h("div", {class: "main"}, h("div", {class: "name", title: f.name}, f.name), h("div", {class: "meta"}, meta)), acts);
+  var k = f.directory ? "folder" : kind(f.name);
+  var thumb = h("div", { class: "thumb" });
+  if (k === "image" && f.size < 8 * 1048576) {
+    thumb.appendChild(h("img", {
+      src: dlUrl(f.path, true),
+      alt: "",
+      onerror: function () {
+        if (this.parentNode) this.parentNode.replaceChild(document.createTextNode(ICON.image), this);
+      }
+    }));
+  } else {
+    thumb.appendChild(document.createTextNode(ICON[k]));
+  }
+  var el;
+  var chkInput = h("input", {
+    type: "checkbox",
+    onchange: function (e) {
+      if (e.target.checked) selected.add(f.path); else selected.delete(f.path);
+      if (el) el.classList.toggle("selected", e.target.checked);
+      updateSelBar();
+    }
+  });
+  var chk = h("label", { class: "chk", onclick: function (e) { e.stopPropagation(); } }, chkInput);
+  if (selected.has(f.path)) chkInput.checked = true;
+  var acts = h("div", { class: "acts" });
+  if (!f.directory) {
+    acts.appendChild(h("button", {
+      class: "btn sm ghost",
+      title: "Download",
+      onclick: function (e) { e.stopPropagation(); location.href = dlUrl(f.path); }
+    }, "⬇"));
+  }
+  acts.appendChild(h("button", {
+    class: "btn sm ghost",
+    title: "Delete",
+    onclick: function (e) { e.stopPropagation(); deleteMany([f]); }
+  }, "🗑"));
+  var meta = (f.directory ? "Folder" : fmtBytes(f.size)) + " · " + fmtDate(f.modified) + (searching ? " · /" + f.path : "");
+  el = h("div", {
+    class: "item" + (selected.has(f.path) ? " selected" : ""),
+    onclick: function () { if (f.directory) loadFiles(f.path); else openViewer(f); }
+  }, chk, thumb, h("div", { class: "main" }, h("div", { class: "name", title: f.name }, f.name), h("div", { class: "meta" }, meta)), acts);
   return el;
 }
-async function loadFiles(path) {
-  searching = false; selected.clear(); updateSelBar();
-  const box = $("#files");
-  box.className = "files"; box.replaceChildren(h("div", {class: "skel"}), h("div", {class: "skel"}), h("div", {class: "skel"}));
-  try {
-    const d = await api("/api/files?path=" + encodeURIComponent(path));
+function loadFiles(path) {
+  searching = false;
+  selected.clear();
+  updateSelBar();
+  var box = $("#files");
+  box.className = "files";
+  setKids(box, h("div", { class: "skel" }), h("div", { class: "skel" }), h("div", { class: "skel" }));
+  return api("/api/files?path=" + encodeURIComponent(path)).then(function (d) {
     cwd = d.path;
-    items = d.files.map(f => Object.assign({path: join(cwd, f.name)}, f));
-    renderCrumbs(); render();
+    items = d.files.map(function (f) { return Object.assign({ path: joinPath(cwd, f.name) }, f); });
+    renderCrumbs();
+    render();
     if (d.truncated) toast("Showing first " + d.files.length + " of " + d.total + " items. Use search for the rest.");
-  } catch (e) { box.replaceChildren(h("div", {class: "empty"}, h("div", {class: "big"}, "⚠️"), e.message)); toast(e.message, "err"); }
+  }).catch(function (e) {
+    setKids(box, h("div", { class: "empty" }, h("div", { class: "big" }, "⚠️"), e.message));
+    toast(e.message, "err");
+  });
 }
-async function search(q) {
-  try {
-    const d = await api("/api/search?q=" + encodeURIComponent(q) + "&path=" + encodeURIComponent(cwd));
-    if ($("#q").value.trim() !== q) return;   // stale
-    searching = true; selected.clear(); updateSelBar();
-    items = d.results; renderCrumbs(); render();
+function search(q) {
+  return api("/api/search?q=" + encodeURIComponent(q) + "&path=" + encodeURIComponent(cwd)).then(function (d) {
+    if ($("#q").value.trim() !== q) return;
+    searching = true;
+    selected.clear();
+    updateSelBar();
+    items = d.results;
+    renderCrumbs();
+    render();
     if (d.truncated) toast("Results cut off. Narrow your search.");
-  } catch (e) { toast(e.message, "err"); }
+  }).catch(function (e) {
+    toast(e.message, "err");
+  });
 }
-let qTimer = null;
-$("#q").addEventListener("input", () => {
+var qTimer = null;
+$("#q").addEventListener("input", function () {
   clearTimeout(qTimer);
-  const q = $("#q").value.trim();
-  qTimer = setTimeout(() => { if (q.length >= 2) search(q); else if (!q && searching) loadFiles(cwd); }, 350);
+  var q = $("#q").value.trim();
+  qTimer = setTimeout(function () {
+    if (q.length >= 2) search(q);
+    else if (!q && searching) loadFiles(cwd);
+  }, 350);
 });
 $("#sort").value = sortKey;
-$("#sort").onchange = e => { sortKey = e.target.value; setPref("sort", sortKey); render(); };
-$("#vList").onclick = () => { view = "list"; setPref("view", view); render(); };
-$("#vGrid").onclick = () => { view = "grid"; setPref("view", view); render(); };
+$("#sort").onchange = function (e) { sortKey = e.target.value; setPref("sort", sortKey); render(); };
+$("#vList").onclick = function () { view = "list"; setPref("view", view); render(); };
+$("#vGrid").onclick = function () { view = "grid"; setPref("view", view); render(); };
 
-$("#btnMk").onclick = async () => {
-  const name = await promptBox("New folder", "Folder name");
-  if (!name) return;
-  try { await post("/api/mkdir", {path: cwd, name}); toast("Folder created", "ok"); loadFiles(cwd); }
-  catch (e) { toast(e.message, "err"); }
+$("#btnMk").onclick = function () {
+  promptBox("New folder", "Folder name").then(function (name) {
+    if (!name) return;
+    return post("/api/mkdir", { path: cwd, name: name }).then(function () {
+      toast("Folder created", "ok");
+      loadFiles(cwd);
+    }).catch(function (e) {
+      toast(e.message, "err");
+    });
+  });
 };
-async function deleteMany(list) {
-  const msg = list.length === 1
+function deleteMany(list) {
+  var msg = list.length === 1
     ? "Delete “" + list[0].name + "”" + (list[0].directory ? " and everything inside it" : "") + "? This cannot be undone."
-    : "Delete " + list.length + " items" + (list.some(x => x.directory) ? " (folders include everything inside)" : "") + "? This cannot be undone.";
-  if (!(await confirmBox("Delete?", msg))) return;
-  let ok = 0;
-  for (const f of list) {
-    try { await post("/api/delete", {path: f.path, recursive: f.directory}); ok++; }
-    catch (e) { toast(f.name + ": " + e.message, "err", 5000); }
-  }
-  if (ok) toast(ok + " deleted", "ok");
-  searching ? search($("#q").value.trim()) : loadFiles(cwd);
+    : "Delete " + list.length + " items" + (list.some(function (x) { return x.directory; }) ? " (folders include everything inside)" : "") + "? This cannot be undone.";
+  return confirmBox("Delete?", msg).then(function (confirmed) {
+    if (!confirmed) return;
+    var ok = 0;
+    function next(i) {
+      if (i >= list.length) {
+        if (ok) toast(ok + " deleted", "ok");
+        if (searching) search($("#q").value.trim()); else loadFiles(cwd);
+        return;
+      }
+      var f = list[i];
+      return post("/api/delete", { path: f.path, recursive: f.directory }).then(function () {
+        ok++;
+      }).catch(function (e) {
+        toast(f.name + ": " + e.message, "err", 5000);
+      }).then(function () {
+        return next(i + 1);
+      });
+    }
+    return next(0);
+  });
 }
-$("#btnDelSel").onclick = () => deleteMany(items.filter(f => selected.has(f.path)));
-$("#btnClear").onclick = () => { selected.clear(); updateSelBar(); render(); };
-$("#btnSelAll").onclick = () => { items.forEach(f => selected.add(f.path)); updateSelBar(); render(); };
-function goUp() { if (searching) { $("#q").value = ""; return loadFiles(cwd); } if (cwd) loadFiles(cwd.includes("/") ? cwd.slice(0, cwd.lastIndexOf("/")) : ""); }
+$("#btnDelSel").onclick = function () { deleteMany(items.filter(function (f) { return selected.has(f.path); })); };
+$("#btnClear").onclick = function () { selected.clear(); updateSelBar(); render(); };
+$("#btnSelAll").onclick = function () { items.forEach(function (f) { selected.add(f.path); }); updateSelBar(); render(); };
+function goUp() {
+  if (searching) { $("#q").value = ""; return loadFiles(cwd); }
+  if (cwd) loadFiles(cwd.indexOf("/") !== -1 ? cwd.slice(0, cwd.lastIndexOf("/")) : "");
+}
 
 /* ---------- viewer ---------- */
-let viewerIdx = -1, viewerList = [];
-async function openViewer(f) {
-  viewerList = sorted(items).filter(x => !x.directory);
-  viewerIdx = viewerList.findIndex(x => x.path === f.path);
+var viewerIdx = -1, viewerList = [];
+function openViewer(f) {
+  viewerList = sorted(items).filter(function (x) { return !x.directory; });
+  viewerIdx = -1;
+  for (var i = 0; i < viewerList.length; i++) {
+    if (viewerList[i].path === f.path) { viewerIdx = i; break; }
+  }
   showViewer();
 }
-async function showViewer() {
-  document.querySelector(".viewer")?.remove();
-  const f = viewerList[viewerIdx]; if (!f) return;
-  const k = kind(f.name), url = dlUrl(f.path, true);
-  const body = h("div", {class: "vbody"});
-  if (k === "image") body.append(h("img", {src: url, alt: f.name}));
-  else if (k === "audio") body.append(h("audio", {controls: "", autoplay: "", src: url}));
-  else if (k === "video") body.append(h("video", {controls: "", autoplay: "", src: url}));
-  else if (k === "text" && f.size < 512 * 1024) {
-    const pre = h("pre", {}, "Loading…"); body.append(pre);
-    fetch(url).then(r => r.text()).then(t => { pre.textContent = t; }).catch(() => { pre.textContent = "Could not load file."; });
-  } else body.append(h("div", {style: "text-align:center"}, h("div", {style: "font-size:64px"}, ICON[k]),
-    h("p", {}, k === "pdf" ? "PDFs open in a new tab." : "No preview for this file type."),
-    k === "pdf" ? h("button", {class: "btn", onclick: () => window.open(url, "_blank")}, "Open PDF") : ""));
-  const nav = (d) => h("button", {class: "vnav " + (d < 0 ? "l" : "r"), onclick: () => step(d)}, d < 0 ? "‹" : "›");
-  if (viewerList.length > 1) body.append(nav(-1), nav(1));
-  const close = () => { document.querySelector(".viewer")?.remove(); closeTop = null; };
-  const v = h("div", {class: "viewer"},
-    h("div", {class: "vbar"}, h("div", {class: "vt"}, f.name + "  ·  " + fmtBytes(f.size)),
-      h("button", {class: "btn sm ghost", onclick: () => { location.href = dlUrl(f.path); }}, "⬇ Download"),
-      h("button", {class: "btn sm danger", onclick: async () => { close(); await deleteMany([f]); }}, "🗑"),
-      h("button", {class: "btn sm ghost", onclick: close}, "✕")), body);
-  document.body.append(v);
+function removeViewer() {
+  var existing = document.querySelector(".viewer");
+  if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+}
+function showViewer() {
+  removeViewer();
+  var f = viewerList[viewerIdx];
+  if (!f) return;
+  var k = kind(f.name), url = dlUrl(f.path, true);
+  var body = h("div", { class: "vbody" });
+  if (k === "image") {
+    body.appendChild(h("img", { src: url, alt: f.name }));
+  } else if (k === "audio") {
+    body.appendChild(h("audio", { controls: "", autoplay: "", src: url }));
+  } else if (k === "video") {
+    body.appendChild(h("video", { controls: "", autoplay: "", src: url }));
+  } else if (k === "text" && f.size < 512 * 1024) {
+    var pre = h("pre", {}, "Loading…");
+    body.appendChild(pre);
+    fetch(url).then(function (r) { return r.text(); }).then(function (t) {
+      pre.textContent = t;
+    }).catch(function () {
+      pre.textContent = "Could not load file.";
+    });
+  } else {
+    body.appendChild(h("div", { style: "text-align:center" },
+      h("div", { style: "font-size:64px" }, ICON[k]),
+      h("p", {}, k === "pdf" ? "PDFs open in a new tab." : "No preview for this file type."),
+      k === "pdf" ? h("button", { class: "btn", onclick: function () { window.open(url, "_blank"); } }, "Open PDF") : ""));
+  }
+  function nav(d) {
+    return h("button", { class: "vnav " + (d < 0 ? "l" : "r"), onclick: function () { step(d); } }, d < 0 ? "‹" : "›");
+  }
+  if (viewerList.length > 1) {
+    body.appendChild(nav(-1));
+    body.appendChild(nav(1));
+  }
+  var close = function () { removeViewer(); closeTop = null; };
+  var v = h("div", { class: "viewer" },
+    h("div", { class: "vbar" },
+      h("div", { class: "vt" }, f.name + "  ·  " + fmtBytes(f.size)),
+      h("button", { class: "btn sm ghost", onclick: function () { location.href = dlUrl(f.path); } }, "⬇ Download"),
+      h("button", { class: "btn sm danger", onclick: function () { close(); deleteMany([f]); } }, "🗑"),
+      h("button", { class: "btn sm ghost", onclick: close }, "✕")),
+    body);
+  document.body.appendChild(v);
   closeTop = close;
 }
-function step(d) { if (!viewerList.length) return; viewerIdx = (viewerIdx + d + viewerList.length) % viewerList.length; showViewer(); }
+function step(d) {
+  if (!viewerList.length) return;
+  viewerIdx = (viewerIdx + d + viewerList.length) % viewerList.length;
+  showViewer();
+}
 
 /* ---------- upload ---------- */
 function sendOne(file, dir, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
+  return new Promise(function (resolve, reject) {
+    var xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/upload?name=" + encodeURIComponent(file.name) + "&path=" + encodeURIComponent(dir));
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
-    xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
-    xhr.onload = () => {
-      let d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) {}
-      xhr.status < 300 && d.success ? resolve(d) : reject(new Error(d.error || "HTTP " + xhr.status));
+    xhr.upload.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    xhr.onload = function () {
+      var d = {};
+      try { d = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status < 300 && d.success) resolve(d);
+      else reject(new Error(d.error || "HTTP " + xhr.status));
     };
-    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.onerror = function () { reject(new Error("Network error")); };
     xhr.send(file);
   });
 }
-let uploading = false;
-async function uploadFiles(files) {
-  files = Array.from(files);
+var uploading = false;
+function uploadFiles(fileList) {
+  var files = Array.from(fileList);
   if (!files.length) return;
   if (uploading) { toast("An upload is already running", "err"); return; }
   uploading = true;
-  const dir = cwd, q = $("#uq"), list = $("#uqList");
-  list.replaceChildren(); q.classList.remove("hidden");
-  const rows = files.map(f => {
-    const bar = h("i"), st = h("span", {}, "waiting");
-    const row = h("div", {class: "u"}, h("div", {class: "t"}, h("span", {title: f.name}, f.name), st), h("div", {class: "pb"}, bar));
-    list.append(row); return {row, bar, st};
+  var dir = cwd, q = $("#uq"), list = $("#uqList");
+  clearEl(list);
+  q.classList.remove("hidden");
+  var rows = files.map(function (f) {
+    var bar = h("i"), st = h("span", {}, "waiting");
+    var row = h("div", { class: "u" }, h("div", { class: "t" }, h("span", { title: f.name }, f.name), st), h("div", { class: "pb" }, bar));
+    list.appendChild(row);
+    return { row: row, bar: bar, st: st };
   });
-  let ok = 0, bad = 0;
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i], r = rows[i];
+  var ok = 0, bad = 0;
+  function next(i) {
+    if (i >= files.length) {
+      uploading = false;
+      $("#uqTitle").textContent = ok + " uploaded" + (bad ? ", " + bad + " failed" : "");
+      toast(ok + " file(s) uploaded" + (bad ? ", " + bad + " failed" : ""), bad ? "err" : "ok");
+      $("#fileInput").value = "";
+      if (dir === cwd) loadFiles(cwd);
+      if (!bad) setTimeout(function () { if (!uploading) q.classList.add("hidden"); }, 4000);
+      return;
+    }
+    var f = files[i], r = rows[i];
     $("#uqTitle").textContent = "Uploading " + (i + 1) + " / " + files.length;
-    if (f.size > maxUpload) { r.row.classList.add("fail"); r.st.textContent = "too large"; bad++; continue; }
-    try {
-      await sendOne(f, dir, p => { r.bar.style.width = Math.round(p * 100) + "%"; r.st.textContent = Math.round(p * 100) + "%"; });
-      r.row.classList.add("done"); r.bar.style.width = "100%"; r.st.textContent = "done ✓"; ok++;
-    } catch (e) { r.row.classList.add("fail"); r.bar.style.width = "100%"; r.st.textContent = e.message; bad++; }
+    if (f.size > maxUpload) {
+      r.row.classList.add("fail");
+      r.st.textContent = "too large";
+      bad++;
+      return next(i + 1);
+    }
+    return sendOne(f, dir, function (p) {
+      r.bar.style.width = Math.round(p * 100) + "%";
+      r.st.textContent = Math.round(p * 100) + "%";
+    }).then(function () {
+      r.row.classList.add("done");
+      r.bar.style.width = "100%";
+      r.st.textContent = "done ✓";
+      ok++;
+    }).catch(function (e) {
+      r.row.classList.add("fail");
+      r.bar.style.width = "100%";
+      r.st.textContent = e.message;
+      bad++;
+    }).then(function () {
+      return next(i + 1);
+    });
   }
-  uploading = false;
-  $("#uqTitle").textContent = ok + " uploaded" + (bad ? ", " + bad + " failed" : "");
-  toast(ok + " file(s) uploaded" + (bad ? ", " + bad + " failed" : ""), bad ? "err" : "ok");
-  $("#fileInput").value = "";
-  if (dir === cwd) loadFiles(cwd);
-  if (!bad) setTimeout(() => { if (!uploading) q.classList.add("hidden"); }, 4000);
+  next(0);
 }
-$("#btnUp").onclick = () => $("#fileInput").click();
-$("#fileInput").onchange = e => uploadFiles(e.target.files);
-$("#uqClose").onclick = () => $("#uq").classList.add("hidden");
+$("#btnUp").onclick = function () { $("#fileInput").click(); };
+$("#fileInput").onchange = function (e) { uploadFiles(e.target.files); };
+$("#uqClose").onclick = function () { $("#uq").classList.add("hidden"); };
 
 /* drag and drop anywhere */
-let dragDepth = 0;
-const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
-window.addEventListener("dragenter", e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $("#dropTo").textContent = "to /" + cwd; $("#drop").classList.add("show"); });
-window.addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
-window.addEventListener("dragleave", e => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $("#drop").classList.remove("show"); });
-window.addEventListener("drop", e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; $("#drop").classList.remove("show"); uploadFiles(e.dataTransfer.files); });
+var dragDepth = 0;
+function hasFiles(e) {
+  return e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf("Files") !== -1;
+}
+window.addEventListener("dragenter", function (e) {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth++;
+  $("#dropTo").textContent = "to /" + cwd;
+  $("#drop").classList.add("show");
+});
+window.addEventListener("dragover", function (e) { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener("dragleave", function (e) {
+  if (!hasFiles(e)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) $("#drop").classList.remove("show");
+});
+window.addEventListener("drop", function (e) {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth = 0;
+  $("#drop").classList.remove("show");
+  uploadFiles(e.dataTransfer.files);
+});
 
 /* ---------- keyboard ---------- */
-document.addEventListener("keydown", e => {
-  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+document.addEventListener("keydown", function (e) {
+  var typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   if (e.key === "Escape" && closeTop) { closeTop(); return; }
   if (document.querySelector(".viewer")) {
-    if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
     return;
   }
   if (typing) { if (e.key === "Escape") document.activeElement.blur(); return; }
@@ -596,9 +771,10 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- start ---------- */
-refresh(); loadFiles("");
+refresh();
+loadFiles("");
 setInterval(refresh, 4000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
 </script>
 </body>
 </html>

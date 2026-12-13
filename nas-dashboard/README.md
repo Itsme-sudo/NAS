@@ -35,13 +35,20 @@ as a single Python server with no third-party Python dependencies.
 
 ## Requirements
 
-- Android with [Termux](https://termux.dev/)
-- Python
+- Android 7.0 (API 24) or later with a current [Termux](https://termux.dev/)
+  installation. Current Termux package repositories do not support Android 5
+  or 6.
+- Python 3.7 or later (install Python from Termux with `pkg install python`)
 - Termux storage access
 - The separate Termux:API app for battery, camera, microphone, Wi-Fi, sensor,
   volume, torch, and app controls
+- A mobile browser with support for modern JavaScript and CSS, including
+  optional chaining and CSS `color-mix()`. Update Chrome/WebView or use another
+  supported browser if the dashboard appears blank or controls do not respond.
 
 Termux:API is not the same as the `termux-api` package. Install both.
+Install Termux and its add-ons from the same distribution source; their
+signature keys must match.
 
 ## Installation
 
@@ -52,8 +59,9 @@ pkg update
 pkg install python termux-api
 ```
 
-Install the separate Termux:API app from F-Droid or Google Play, then grant it
-the Android permissions required for the features you intend to use.
+Install the separate Termux:API app from the same distribution source as
+Termux, then grant it the Android permissions required for the features you
+intend to use.
 
 Grant Termux access to shared storage:
 
@@ -76,6 +84,9 @@ python server.py
 ```
 
 The password must be at least 10 characters. The username is `nas`.
+Android 7.0 is supported by Termux, but browser compatibility is separate from
+the Termux runtime: use an up-to-date browser available for your device for the
+dashboard pages.
 
 ## Usage
 
@@ -177,7 +188,7 @@ The default allowlist supports:
 - Android Settings
 
 App controls can only use the app IDs and launcher activities explicitly listed
-in `APPS` near the top of `server.py`.
+in `APPS` in `config.py`.
 
 ## Project structure
 
@@ -186,6 +197,19 @@ in `APPS` near the top of `server.py`.
   |-- /NAS
         |-- /nas-dashboard
               |-- server.py          # HTTP server and API
+              |-- config.py         # Environment and runtime configuration
+              |-- core/
+              |     |-- auth.py
+              |     |-- storage.py
+              |     |-- system.py
+              |     |-- security.py
+              |-- api/
+              |     |-- files.py
+              |     |-- uploads.py
+              |     |-- android.py
+              |-- services/
+              |     |-- termux.py
+              |     |-- monitoring.py
               |-- www/
               |     |-- index.html     # NAS file manager
               |     |-- android.html   # Android controls
