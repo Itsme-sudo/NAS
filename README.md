@@ -9,7 +9,7 @@ as a single Python server with no third-party Python dependencies.
 ## Features
 <p>
 
-  <img src="prev.png"  height="100px" width="150px" >
+  <img src="prev.png"  height="700px" width="750px" >
   <h1>Preview</h1>
 </p>  
 ### NAS file manager
