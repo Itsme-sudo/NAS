@@ -5,6 +5,8 @@ A lightweight, self-hosted NAS and Android control dashboard for Termux.
 NAS Dashboard provides a browser-based file manager for Android shared storage,
 live system status, and optional device controls powered by Termux:API. It runs
 as a single Python server with no third-party Python dependencies.
+use tailscale for ssh and private Access from anywhere over internet
+
 
 <p>
   <h2>Termux :</h2><a href="https://f-droid.org/repo/com.termux_1022.apk">[Termux](https://f-droid.org/repo/com.termux_1022.apk)
