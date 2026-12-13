@@ -6,6 +6,13 @@ NAS Dashboard provides a browser-based file manager for Android shared storage,
 live system status, and optional device controls powered by Termux:API. It runs
 as a single Python server with no third-party Python dependencies.
 
+<p>
+  <h2>termux :</h2>
+  <a href="https://f-droid.org/repo/com.termux_1022.apk">
+    <img src="https://f-droid.org/repo/com.termux/en-US/icon_7jMZ7XD80oeucmGEaTwktIRZexLtGWvJfKdVD6Wu2SI=.png
+">
+</p>
+
 ## Features
 <p>
 
