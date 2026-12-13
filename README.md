@@ -7,7 +7,11 @@ live system status, and optional device controls powered by Termux:API. It runs
 as a single Python server with no third-party Python dependencies.
 
 ## Features
+<p>
 
+  <img src="prev.png"  height="100px" width="150px" >
+  <h1>Preview</h1>
+</p>  
 ### NAS file manager
 
 - Browse the Android shared storage directory
