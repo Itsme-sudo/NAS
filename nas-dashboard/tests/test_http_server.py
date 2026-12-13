@@ -1,12 +1,10 @@
-import http.client
+import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
-import threading
 import unittest
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
@@ -21,6 +19,47 @@ import server
 class QuietHandler(server.Handler):
     def log_message(self, fmt, *args):
         pass
+
+
+class FakeSocket:
+    def __init__(self, raw_request, client_ip="127.0.0.1", local_ip="127.0.0.1"):
+        self._rfile = io.BytesIO(raw_request)
+        self._wfile = io.BytesIO()
+        self._client_ip = client_ip
+        self._local_ip = local_ip
+
+    def makefile(self, mode, *args, **kwargs):
+        if "r" in mode:
+            return self._rfile
+        return self._wfile
+
+    def sendall(self, data):
+        self._wfile.write(data)
+
+    def getsockname(self):
+        return (self._local_ip, 8080)
+
+    def settimeout(self, timeout):
+        pass
+
+    def close(self):
+        pass
+
+    def raw_response(self):
+        return self._wfile.getvalue()
+
+
+def parse_http_response(raw_bytes):
+    head, _, body = raw_bytes.partition(b"\r\n\r\n")
+    lines = head.decode("iso-8859-1").split("\r\n")
+    status_line = lines[0]
+    status = int(status_line.split(" ", 2)[1])
+    headers = {}
+    for line in lines[1:]:
+        if ":" in line:
+            k, v = line.split(":", 1)
+            headers[k.strip()] = v.strip()
+    return status, headers, body
 
 
 class TestHttpServer(unittest.TestCase):
@@ -53,34 +92,31 @@ class TestHttpServer(unittest.TestCase):
         with mock.patch.dict(os.environ, {"NAS_PASSWORD": "testpassword123"}):
             server.configure_runtime()
 
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
-        self.httpd.daemon_threads = True
-        self.port = self.httpd.server_address[1]
-        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
-        self.thread.start()
         self.auth_headers = {"Authorization": config.AUTH_VALUE.decode("ascii")}
 
     def tearDown(self):
-        self.httpd.shutdown()
-        self.httpd.server_close()
-        self.thread.join(timeout=2)
         for key, value in self.saved.items():
             setattr(config, key, value)
         self.tmp.cleanup()
 
-    def request(self, method, path, body=None, headers=None, auth=True):
-        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
-        req_headers = {}
+    def request(self, method, path, body=None, headers=None, auth=True, client_ip="127.0.0.1"):
+        req_headers = {"Host": "127.0.0.1:8080", "Connection": "close"}
         if auth:
             req_headers.update(self.auth_headers)
         if headers:
             req_headers.update(headers)
-        conn.request(method, path, body=body, headers=req_headers)
-        resp = conn.getresponse()
-        data = resp.read()
-        resp_headers = dict(resp.getheaders())
-        conn.close()
-        return resp.status, resp_headers, data
+        body_bytes = body if isinstance(body, bytes) else (body.encode("utf-8") if body is not None else b"")
+        if body is not None and "Content-Length" not in req_headers:
+            req_headers["Content-Length"] = str(len(body_bytes))
+
+        header_lines = ["{} {} HTTP/1.1".format(method, path)]
+        for k, v in req_headers.items():
+            header_lines.append("{}: {}".format(k, v))
+        raw = ("\r\n".join(header_lines) + "\r\n\r\n").encode("iso-8859-1") + body_bytes
+
+        sock = FakeSocket(raw, client_ip=client_ip, local_ip="192.168.1.10")
+        QuietHandler(sock, (client_ip, 50000), None)
+        return parse_http_response(sock.raw_response())
 
     def test_auth_pages_and_static_assets(self):
         status, hdrs, _ = self.request("GET", "/", auth=False)
@@ -120,7 +156,7 @@ class TestHttpServer(unittest.TestCase):
         self.assertEqual(status, 403)
 
     def test_file_lifecycle_upload_range_and_protected_delete(self):
-        status, _, body = self.request(
+        status, _, _ = self.request(
             "POST",
             "/api/mkdir",
             body=json.dumps({"path": "", "name": "folder"}),
@@ -234,14 +270,15 @@ class TestHttpServer(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertEqual(json.loads(body.decode("utf-8"))["state"], "on")
 
-        with mock.patch.object(QuietHandler, "is_local", return_value=False):
-            status, _, _ = self.request(
-                "POST",
-                "/api/android/torch",
-                body=json.dumps({"state": "off"}),
-                headers={"Content-Type": "application/json"},
-            )
-            self.assertEqual(status, 403)
+        # Remote client blocked from hardware POSTs
+        status, _, _ = self.request(
+            "POST",
+            "/api/android/torch",
+            body=json.dumps({"state": "off"}),
+            headers={"Content-Type": "application/json"},
+            client_ip="192.168.1.99",
+        )
+        self.assertEqual(status, 403)
 
 
 if __name__ == "__main__":

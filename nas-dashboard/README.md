@@ -42,9 +42,11 @@ as a single Python server with no third-party Python dependencies.
 - Termux storage access
 - The separate Termux:API app for battery, camera, microphone, Wi-Fi, sensor,
   volume, torch, and app controls
-- A mobile browser with support for modern JavaScript and CSS, including
-  optional chaining and CSS `color-mix()`. Update Chrome/WebView or use another
-  supported browser if the dashboard appears blank or controls do not respond.
+- A mobile browser with standard ES6/Fetch and CSS custom-property support
+  (the dashboard avoids modern-only syntax like optional chaining, `??`,
+  `replaceChildren()`, and CSS `color-mix()`/`inset` for broader Android 7.0
+  browser compatibility). Update Chrome/WebView if an older built-in browser
+  still has display issues.
 
 Termux:API is not the same as the `termux-api` package. Install both.
 Install Termux and its add-ons from the same distribution source; their
@@ -213,8 +215,21 @@ in `APPS` in `config.py`.
               |-- www/
               |     |-- index.html     # NAS file manager
               |     |-- android.html   # Android controls
-              |-- uploads/           # Default local upload directory
+              |     |-- css/
+              |     |     |-- dashboard.css
+              |     |-- js/
+              |           |-- dashboard.js
+              |-- tests/               # Standard-library unittest suite
+              |-- uploads/             # Local upload folder placeholder (default NAS_UPLOADS is ~/storage/shared/uploads)
               |-- README.md
+```
+
+## Tests
+
+Run the standard-library test suite from the `nas-dashboard` directory:
+
+```sh
+python -B -m unittest discover -s tests -v
 ```
 
 ## Troubleshooting
