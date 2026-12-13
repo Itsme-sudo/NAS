@@ -7,16 +7,15 @@ live system status, and optional device controls powered by Termux:API. It runs
 as a single Python server with no third-party Python dependencies.
 
 <p>
-  <h2>Termux :</h2><a href="https://f-droid.org/repo/com.termux_1022.apk">
-    [Termux](https://f-droid.org/repo/com.termux_1022.apk)
+  <h2>Termux :</h2><a href="https://f-droid.org/repo/com.termux_1022.apk">[Termux](https://f-droid.org/repo/com.termux_1022.apk)
 </p>
 <p>
   <h2>termux api :</h2><a href="https://f-droid.org/repo/com.termux.api_1003.apk
-">
+">[Termux-API](https://f-droid.org/repo/com.termux.api_1003.apk)
 </p>
 <p>
   <h2>Tailscale :</h2><a href="https://f-droid.org/repo/com.tailscale.ipn_299393140.apk
-">
+">[Tailscale](https://f-droid.org/repo/com.tailscale.ipn_299393140.apk)
 </p>
 
 ## Features
