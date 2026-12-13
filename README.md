@@ -25,7 +25,7 @@ as a single Python server with no third-party Python dependencies.
   <h1>Preview</h1>
 </p>  
 ## Features
-### NAS file manager
+ NAS file manager
 
 - Browse the Android shared storage directory
 - Search files and folders
