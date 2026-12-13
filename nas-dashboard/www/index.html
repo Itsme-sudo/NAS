@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Android NAS</title>
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0f172a; --panel:#141f35; --panel2:#1a2742; --text:#eaf1ff; --muted:#8fa3c4;
+  --border:#263554; --accent:#5b9cff; --accent2:#8b7bff; --green:#35d69a; --amber:#f0b84a; --red:#ff6b82;
+  --shadow:0 10px 30px rgba(0,0,0,.35); --radius:16px;
+}
+[data-theme="light"]{
+  --bg:#f2f5fb; --bg2:#e8edf7; --panel:#ffffff; --panel2:#f1f5fc; --text:#16213a; --muted:#5d6f8f;
+  --border:#d6deee; --accent:#2f6fe0; --accent2:#6a55e6; --green:#12a874; --amber:#c98a10; --red:#d93a55;
+  --shadow:0 10px 30px rgba(30,50,90,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 500px at 10% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent),var(--bg);
+  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* header */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);
+  border-bottom:1px solid var(--border)}
+.bar{max-width:1150px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:800;font-size:18px;letter-spacing:.2px;display:flex;align-items:center;gap:9px}
+.brand .logo{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:17px}
+nav{display:flex;gap:4px;margin-left:8px}
+nav a{padding:7px 13px;border-radius:999px;font-size:13px;text-decoration:none;color:var(--muted)}
+nav a.active{background:var(--panel2);color:var(--text)}
+nav a:hover{color:var(--text)}
+.spacer{flex:1}
+.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 transparent}
+.dot.ok{background:var(--green);animation:pulse 2s infinite}
+.dot.err{background:var(--red)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--panel);display:grid;place-items:center;font-size:16px}
+.iconbtn:hover{border-color:var(--accent)}
+
+main{max-width:1150px;margin:auto;padding:18px 16px 60px}
+h2.sec{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:26px 0 12px}
+h2.sec::after{content:"";height:1px;background:var(--border);flex:1}
+
+/* cards & gauges */
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.gauge{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:84px;height:84px;flex-shrink:0}
+.ring svg{width:100%;height:100%}
+.ring .trk{fill:none;stroke:var(--panel2);stroke-width:8}
+.ring .arc{fill:none;stroke:var(--green);stroke-width:8;stroke-linecap:round;stroke-dasharray:0 214;transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),stroke .3s}
+.ring .gv{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:16px}
+.gmeta{min-width:0;flex:1}
+.glabel{font-size:12px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
+.gsub{font-size:12px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.spark{width:100%;height:26px;margin-top:8px;display:block}
+.spark polyline{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.bigval{font-size:22px;font-weight:800;overflow-wrap:anywhere}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px}
+.chip .d{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.chip.on .d{background:var(--green)}
+.chip small{color:var(--muted)}
+
+/* buttons */
+.btn{border:0;border-radius:11px;padding:9px 14px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.btn.danger{background:var(--red)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* file manager */
+.fm{padding:0;overflow:hidden}
+.fm-top{padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--border)}
+.search{flex:1;min-width:180px;position:relative}
+.search input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:10px 12px 10px 36px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search span{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.6}
+select.sel{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:9px 10px}
+.seg{display:flex;border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.seg button{border:0;background:var(--bg2);padding:9px 12px}
+.seg button.on{background:var(--accent);color:#fff}
+.crumbs{padding:10px 16px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--bg2);border-bottom:1px solid var(--border)}
+.crumbs a{color:var(--accent);cursor:pointer;padding:2px 6px;border-radius:6px}
+.crumbs a:hover{background:var(--panel2)}
+.crumbs .sepr{color:var(--muted)}
+.selbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:color-mix(in srgb,var(--accent) 16%,var(--panel));border-bottom:1px solid var(--border);font-size:13px}
+.files{padding:8px}
+.files.list .item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;cursor:pointer}
+.files.list .item:hover{background:var(--panel2)}
+.files.list .thumb{width:44px;height:44px;border-radius:10px;flex-shrink:0}
+.files.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.files.grid .item{position:relative;border:1px solid var(--border);border-radius:14px;padding:10px;cursor:pointer;background:var(--bg2);display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+.files.grid .item:hover{transform:translateY(-3px);border-color:var(--accent)}
+.files.grid .thumb{width:100%;aspect-ratio:1/1;border-radius:10px}
+.thumb{background:var(--panel2);display:grid;place-items:center;font-size:24px;overflow:hidden}
+.files.grid .thumb{font-size:42px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.main{min-width:0;flex:1}
+.name{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files.grid .name{font-size:13px}
+.meta{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.selected{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.chk{display:flex;align-items:center}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.files.grid .chk{position:absolute;top:14px;left:14px;z-index:2;background:color-mix(in srgb,var(--bg) 70%,transparent);border-radius:6px;padding:2px}
+.acts{display:flex;gap:4px;flex-shrink:0}
+.files.grid .acts{justify-content:flex-end}
+.empty{text-align:center;padding:50px 10px;color:var(--muted)}
+.empty .big{font-size:46px;margin-bottom:6px}
+.skel{height:60px;border-radius:12px;margin:8px;background:linear-gradient(90deg,var(--panel2),var(--bg2),var(--panel2));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* drop overlay */
+.drop{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(4px);display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .15s}
+.drop.show{opacity:1}
+.drop div{border:3px dashed var(--accent);border-radius:24px;padding:50px 70px;font-size:20px;font-weight:700;text-align:center}
+
+/* toasts */
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,420px)}
+.toast{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:11px 14px;box-shadow:var(--shadow);font-size:13px;width:100%;animation:up .25s ease}
+.toast.ok{border-left-color:var(--green)}.toast.err{border-left-color:var(--red)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* upload queue */
+.uq{position:fixed;right:14px;bottom:14px;z-index:80;width:min(92vw,330px);background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.uq h4{margin:0;padding:10px 14px;font-size:13px;background:var(--panel2);display:flex;justify-content:space-between;align-items:center}
+.uq .list{max-height:220px;overflow:auto;padding:6px 14px 10px}
+.uq .u{font-size:12px;padding:6px 0}
+.uq .u .t{display:flex;justify-content:space-between;gap:8px}
+.uq .u .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb{height:6px;background:var(--panel2);border-radius:6px;margin-top:5px;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}
+.u.done .pb i{background:var(--green)}.u.fail .pb i{background:var(--red)}
+
+/* modals */
+.overlay{position:fixed;inset:0;z-index:70;background:rgba(5,9,18,.66);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;animation:fade .15s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;width:min(100%,400px);box-shadow:var(--shadow);animation:up .2s}
+.modal h3{margin:0 0 8px}
+.modal p{margin:0 0 14px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.modal input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;outline:none}
+.modal input:focus{border-color:var(--accent)}
+.modal .row{display:flex;justify-content:flex-end;gap:8px}
+.viewer{position:fixed;inset:0;z-index:75;background:rgba(3,6,14,.92);display:flex;flex-direction:column;animation:fade .15s}
+.vbar{display:flex;align-items:center;gap:8px;padding:12px 14px;color:#fff}
+.vbar .vt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.vbody{flex:1;display:grid;place-items:center;min-height:0;padding:8px 54px;position:relative;color:#fff}
+.vbody img,.vbody video{max-width:100%;max-height:100%;border-radius:10px}
+.vbody audio{width:min(92%,520px)}
+.vbody pre{max-width:100%;max-height:100%;overflow:auto;background:#0b1220;padding:14px;border-radius:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;width:min(100%,900px)}
+.vnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px}
+.vnav.l{left:6px}.vnav.r{right:6px}
+.vnav:hover{background:rgba(255,255,255,.28)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 30px}
+@media (max-width:560px){.nav-hide{display:none}.bar{padding:10px 12px}.vbody{padding:8px 8px}.vnav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><div class="logo">🗄</div><span>Android NAS</span></div>
+    <nav><a class="active" href="/">Storage</a><a href="/android">Device</a></nav>
+    <div class="spacer"></div>
+    <div class="conn nav-hide"><span class="dot" id="dot"></span><span id="conn">Connecting…</span></div>
+    <button class="iconbtn" id="themeBtn" title="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<main>
+  <h2 class="sec">System</h2>
+  <div class="grid4">
+    <div class="card"><div class="gauge">
+      <div class="ring"><svg viewBox="0 0 84 84"><circle class="trk" cx="42" cy="42" r="34"/><circle class="arc" id="cpuArc" cx="42" cy="42" r="34" transform="rotate(-90 42 42)"/></svg><div class="gv" id="cpu">--</div></div>
+      <div class="gmeta"><div class="glabel">CPU</div><div class="gsub" id="cpuNote">Processor load</div></div></div>
+      <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline id="cpuSpark"/></svg></div>
+    <div class="card"><div class="gauge">
+      <div class="ring"><svg viewBox="0 0 84 84"><circle class="trk" cx="42" cy="42" r="34"/><circle class="arc" id="ramArc" cx="42" cy="42" r="34" transform="rotate(-90 42 42)"/></svg><div class="gv" id="ram">--</div></div>
+      <div class="gmeta"><div class="glabel">Memory</div><div class="gsub" id="ramNote">RAM</div></div></div>
+      <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline id="ramSpark"/></svg></div>
+    <div class="card"><div class="gauge">
+      <div class="ring"><svg viewBox="0 0 84 84"><circle class="trk" cx="42" cy="42" r="34"/><circle class="arc" id="stoArc" cx="42" cy="42" r="34" transform="rotate(-90 42 42)"/></svg><div class="gv" id="sto">--</div></div>
+      <div class="gmeta"><div class="glabel">Storage</div><div class="gsub" id="stoNote">Internal</div></div></div>
+      <div class="gsub" id="stoHome" style="margin-top:10px"></div></div>
+    <div class="card"><div class="glabel">Network</div><div class="bigval" id="ip" style="margin-top:6px">--</div>
+      <div class="gsub" id="iface">Interface</div>
+      <div class="glabel" style="margin-top:14px">Uptime</div><div class="bigval" id="uptime" style="font-size:18px">--</div>
+      <div class="gsub" id="host"></div></div>
+  </div>
+
+  <h2 class="sec">Services</h2>
+  <div class="chips" id="services"></div>
+
+  <h2 class="sec">Files</h2>
+  <div class="card fm">
+    <div class="fm-top">
+      <div class="search"><span>🔍</span><input id="q" type="search" placeholder="Search this folder… (press / )" autocomplete="off"></div>
+      <select class="sel" id="sort" title="Sort">
+        <option value="name">Name</option><option value="date">Newest</option><option value="size">Largest</option>
+      </select>
+      <div class="seg"><button id="vList" title="List view">☰</button><button id="vGrid" title="Grid view">▦</button></div>
+      <button class="btn ghost" id="btnMk">📁 New folder</button>
+      <button class="btn" id="btnUp">⬆ Upload</button>
+      <input type="file" id="fileInput" multiple class="hidden">
+    </div>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="selbar hidden" id="selbar">
+      <span id="selCount">0 selected</span><span class="spacer"></span>
+      <button class="btn sm ghost" id="btnSelAll">Select all</button>
+      <button class="btn sm danger" id="btnDelSel">🗑 Delete</button>
+      <button class="btn sm ghost" id="btnClear">Clear</button>
+    </div>
+    <div id="files" class="files list"></div>
+  </div>
+</main>
+<footer id="foot">Termux NAS · keep your password strong</footer>
+
+<div class="drop" id="drop"><div>⬆<br>Drop files to upload<br><small id="dropTo"></small></div></div>
+<div class="toasts" id="toasts"></div>
+<div class="uq hidden" id="uq"><h4><span id="uqTitle">Uploads</span><button class="btn sm ghost" id="uqClose">✕</button></h4><div class="list" id="uqList"></div></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+
+/* ---------- helpers ---------- */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) e.append(c instanceof Node ? c : document.createTextNode(c == null ? "" : c));
+  return e;
+}
+function pref(k, d) { try { const v = localStorage.getItem("nas-" + k); return v === null ? d : v; } catch (e) { return d; } }
+function setPref(k, v) { try { localStorage.setItem("nas-" + k, v); } catch (e) {} }
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  let d;
+  try { d = await r.json(); } catch (e) { throw new Error("Bad server response (" + r.status + ")"); }
+  if (!r.ok || d.success === false) throw new Error(d.error || "Request failed");
+  return d;
+}
+const post = (url, body) => api(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+function fmtBytes(n) {
+  if (!n) return "0 B";
+  const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return n.toFixed(i ? 1 : 0) + " " + u[i];
+}
+function fmtDate(t) { return t ? new Date(t * 1000).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : ""; }
+const join = (a, b) => a ? a + "/" + b : b;
+const dlUrl = (p, inline) => "/api/download?path=" + encodeURIComponent(p) + (inline ? "&inline=1" : "");
+function color(p) { return p > 85 ? "var(--red)" : p > 65 ? "var(--amber)" : "var(--green)"; }
+
+/* ---------- toasts ---------- */
+function toast(text, kind, ms) {
+  const t = h("div", {class: "toast " + (kind || "")}, text);
+  $("#toasts").append(t);
+  setTimeout(() => t.remove(), ms || 3500);
+}
+
+/* ---------- theme ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("#themeBtn").textContent = t === "dark" ? "🌙" : "☀️";
+  setPref("theme", t);
+}
+applyTheme(pref("theme", "dark"));
+$("#themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* ---------- modal dialogs ---------- */
+let closeTop = null;
+function modal(content) {
+  return new Promise(resolve => {
+    const ov = h("div", {class: "overlay"});
+    const done = v => { ov.remove(); closeTop = null; resolve(v); };
+    ov.addEventListener("mousedown", e => { if (e.target === ov) done(null); });
+    ov.append(h("div", {class: "modal"}, content(done)));
+    document.body.append(ov);
+    closeTop = () => done(null);
+    const inp = ov.querySelector("input"); if (inp) { inp.focus(); inp.select(); }
+  });
+}
+function confirmBox(title, text, okLabel) {
+  return modal(done => [h("h3", {}, title), h("p", {}, text),
+    h("div", {class: "row"}, h("button", {class: "btn ghost", onclick: () => done(false)}, "Cancel"),
+      h("button", {class: "btn danger", onclick: () => done(true)}, okLabel || "Delete"))]).then(v => v === true);
+}
+function promptBox(title, label, value) {
+  return modal(done => {
+    const inp = h("input", {type: "text", value: value || "", placeholder: label});
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") done(inp.value.trim() || null); });
+    return [h("h3", {}, title), inp, h("div", {class: "row"},
+      h("button", {class: "btn ghost", onclick: () => done(null)}, "Cancel"),
+      h("button", {class: "btn", onclick: () => done(inp.value.trim() || null)}, "Create"))];
+  });
+}
+
+/* ---------- system status ---------- */
+const hist = {cpu: [], ram: []};
+function setRing(id, p) {
+  const arc = $("#" + id);
+  arc.style.strokeDasharray = (213.6 * Math.max(0, Math.min(100, p)) / 100) + " 214";
+  arc.style.stroke = color(p);
+}
+function spark(id, arr, v) {
+  if (v == null) return;
+  arr.push(v); if (arr.length > 30) arr.shift();
+  const pts = arr.map((x, i) => (arr.length === 1 ? 0 : i * 100 / (arr.length - 1)).toFixed(1) + "," + (22 - 20 * x / 100).toFixed(1));
+  $("#" + id).setAttribute("points", pts.join(" "));
+}
+let lastOk = 0;
+async function refresh() {
+  if (document.hidden) return;
+  try {
+    const d = await api("/api/status");
+    lastOk = Date.now();
+    $("#dot").className = "dot ok";
+    $("#conn").textContent = (d.is_local ? "On this phone" : "Remote device") + " · " + d.time.slice(11);
+    maxUpload = d.max_upload; uploadsPath = d.uploads_path;
+    $("#foot").textContent = "Termux NAS · max " + fmtBytes(d.max_upload) + " per upload · port " + d.port;
+
+    if (d.cpu === null) {
+      $("#cpu").textContent = d.load !== null ? d.load : "N/A";
+      $("#cpuNote").textContent = d.load !== null ? "Load average (CPU % blocked by Android)" : "Blocked by Android";
+      setRing("cpuArc", 0);
+    } else { $("#cpu").textContent = Math.round(d.cpu) + "%"; $("#cpuNote").textContent = "Processor load"; setRing("cpuArc", d.cpu); spark("cpuSpark", hist.cpu, d.cpu); }
+    if (d.memory && d.memory.total) {
+      $("#ram").textContent = Math.round(d.memory.percent) + "%";
+      $("#ramNote").textContent = fmtBytes(d.memory.used) + " of " + fmtBytes(d.memory.total);
+      setRing("ramArc", d.memory.percent); spark("ramSpark", hist.ram, d.memory.percent);
+    }
+    const s = d.storage["Internal storage"];
+    if (s && !s.error) {
+      $("#sto").textContent = Math.round(s.percent) + "%";
+      $("#stoNote").textContent = fmtBytes(s.free) + " free of " + fmtBytes(s.total);
+      setRing("stoArc", s.percent);
+    }
+    const hm = d.storage["Termux home"];
+    $("#stoHome").textContent = hm && !hm.error ? "Termux home: " + fmtBytes(hm.used) + " used · " + fmtBytes(hm.free) + " free" : "";
+    $("#ip").textContent = d.network.ip;
+    $("#iface").textContent = d.network.interface + " · port " + d.port;
+    $("#uptime").textContent = d.uptime;
+    $("#host").textContent = d.network.hostname + " · " + d.python;
+    const sv = $("#services"); sv.replaceChildren();
+    for (const [name, x] of Object.entries(d.services)) {
+      sv.append(h("div", {class: "chip " + (x.status === "ONLINE" ? "on" : "")}, h("span", {class: "d"}), name, h("small", {}, ":" + x.port)));
+    }
+  } catch (e) {
+    $("#dot").className = "dot err";
+    $("#conn").textContent = "Offline: " + e.message;
+  }
+}
+
+/* ---------- file manager state ---------- */
+let cwd = "", items = [], searching = false, maxUpload = 200 * 1048576, uploadsPath = "";
+let view = pref("view", "list"), sortKey = pref("sort", "name");
+const selected = new Set();
+
+const EXT = {
+  image: "jpg jpeg png gif webp bmp heic svg", audio: "mp3 m4a aac wav ogg flac opus amr", video: "mp4 mkv webm mov avi 3gp",
+  text: "txt md json log csv xml yml yaml ini py js sh html css conf", pdf: "pdf", archive: "zip rar 7z tar gz",
+  apk: "apk", doc: "doc docx xls xlsx ppt pptx odt"
+};
+function kind(name) {
+  const e = (name.split(".").pop() || "").toLowerCase();
+  for (const [k, v] of Object.entries(EXT)) if (v.split(" ").includes(e)) return k;
+  return "file";
+}
+const ICON = {folder: "📁", image: "🖼", audio: "🎵", video: "🎬", text: "📄", pdf: "📕", archive: "🗜", apk: "🤖", doc: "📊", file: "📄"};
+
+function sorted(list) {
+  const a = list.slice();
+  a.sort((x, y) => {
+    if (x.directory !== y.directory) return x.directory ? -1 : 1;
+    if (sortKey === "date") return y.modified - x.modified;
+    if (sortKey === "size") return y.size - x.size;
+    return x.name.toLowerCase().localeCompare(y.name.toLowerCase());
+  });
+  return a;
+}
+function renderCrumbs() {
+  const box = $("#crumbs"); box.replaceChildren();
+  if (searching) { box.append("Search results in ", h("a", {onclick: () => { $("#q").value = ""; loadFiles(cwd); }}, "/" + cwd), " · ", h("a", {onclick: () => { $("#q").value = ""; loadFiles(cwd); }}, "clear")); return; }
+  box.append(h("a", {onclick: () => loadFiles("")}, "🏠 Storage"));
+  let acc = "";
+  cwd.split("/").filter(Boolean).forEach(part => {
+    acc = join(acc, part); const t = acc;
+    box.append(h("span", {class: "sepr"}, "›"), h("a", {onclick: () => loadFiles(t)}, part));
+  });
+}
+function updateSelBar() {
+  $("#selbar").classList.toggle("hidden", selected.size === 0);
+  $("#selCount").textContent = selected.size + " selected";
+}
+function render() {
+  const box = $("#files");
+  box.className = "files " + view;
+  $("#vList").classList.toggle("on", view === "list");
+  $("#vGrid").classList.toggle("on", view === "grid");
+  box.replaceChildren();
+  if (!items.length) {
+    box.className = "files";
+    box.append(h("div", {class: "empty"}, h("div", {class: "big"}, searching ? "🔎" : "📭"), searching ? "No matches found." : "This folder is empty. Drop files here to upload."));
+    return;
+  }
+  sorted(items).forEach(f => box.append(itemEl(f)));
+}
+function itemEl(f) {
+  const k = f.directory ? "folder" : kind(f.name);
+  const thumb = h("div", {class: "thumb"});
+  if (k === "image" && f.size < 8 * 1048576) thumb.append(h("img", {src: dlUrl(f.path, true), loading: "lazy", alt: "", onerror: function () { this.replaceWith(document.createTextNode(ICON.image)); }}));
+  else thumb.append(ICON[k]);
+  const chk = h("label", {class: "chk", onclick: e => e.stopPropagation()},
+    h("input", {type: "checkbox", onchange: e => { e.target.checked ? selected.add(f.path) : selected.delete(f.path); el.classList.toggle("selected", e.target.checked); updateSelBar(); }}));
+  if (selected.has(f.path)) chk.firstChild.checked = true;
+  const acts = h("div", {class: "acts"});
+  if (!f.directory) acts.append(h("button", {class: "btn sm ghost", title: "Download", onclick: e => { e.stopPropagation(); location.href = dlUrl(f.path); }}, "⬇"));
+  acts.append(h("button", {class: "btn sm ghost", title: "Delete", onclick: e => { e.stopPropagation(); deleteMany([f]); }}, "🗑"));
+  const meta = (f.directory ? "Folder" : fmtBytes(f.size)) + " · " + fmtDate(f.modified) + (searching ? " · /" + f.path : "");
+  const el = h("div", {class: "item" + (selected.has(f.path) ? " selected" : ""), onclick: () => f.directory ? loadFiles(f.path) : openViewer(f)},
+    chk, thumb, h("div", {class: "main"}, h("div", {class: "name", title: f.name}, f.name), h("div", {class: "meta"}, meta)), acts);
+  return el;
+}
+async function loadFiles(path) {
+  searching = false; selected.clear(); updateSelBar();
+  const box = $("#files");
+  box.className = "files"; box.replaceChildren(h("div", {class: "skel"}), h("div", {class: "skel"}), h("div", {class: "skel"}));
+  try {
+    const d = await api("/api/files?path=" + encodeURIComponent(path));
+    cwd = d.path;
+    items = d.files.map(f => Object.assign({path: join(cwd, f.name)}, f));
+    renderCrumbs(); render();
+    if (d.truncated) toast("Showing first " + d.files.length + " of " + d.total + " items. Use search for the rest.");
+  } catch (e) { box.replaceChildren(h("div", {class: "empty"}, h("div", {class: "big"}, "⚠️"), e.message)); toast(e.message, "err"); }
+}
+async function search(q) {
+  try {
+    const d = await api("/api/search?q=" + encodeURIComponent(q) + "&path=" + encodeURIComponent(cwd));
+    if ($("#q").value.trim() !== q) return;   // stale
+    searching = true; selected.clear(); updateSelBar();
+    items = d.results; renderCrumbs(); render();
+    if (d.truncated) toast("Results cut off. Narrow your search.");
+  } catch (e) { toast(e.message, "err"); }
+}
+let qTimer = null;
+$("#q").addEventListener("input", () => {
+  clearTimeout(qTimer);
+  const q = $("#q").value.trim();
+  qTimer = setTimeout(() => { if (q.length >= 2) search(q); else if (!q && searching) loadFiles(cwd); }, 350);
+});
+$("#sort").value = sortKey;
+$("#sort").onchange = e => { sortKey = e.target.value; setPref("sort", sortKey); render(); };
+$("#vList").onclick = () => { view = "list"; setPref("view", view); render(); };
+$("#vGrid").onclick = () => { view = "grid"; setPref("view", view); render(); };
+
+$("#btnMk").onclick = async () => {
+  const name = await promptBox("New folder", "Folder name");
+  if (!name) return;
+  try { await post("/api/mkdir", {path: cwd, name}); toast("Folder created", "ok"); loadFiles(cwd); }
+  catch (e) { toast(e.message, "err"); }
+};
+async function deleteMany(list) {
+  const msg = list.length === 1
+    ? "Delete “" + list[0].name + "”" + (list[0].directory ? " and everything inside it" : "") + "? This cannot be undone."
+    : "Delete " + list.length + " items" + (list.some(x => x.directory) ? " (folders include everything inside)" : "") + "? This cannot be undone.";
+  if (!(await confirmBox("Delete?", msg))) return;
+  let ok = 0;
+  for (const f of list) {
+    try { await post("/api/delete", {path: f.path, recursive: f.directory}); ok++; }
+    catch (e) { toast(f.name + ": " + e.message, "err", 5000); }
+  }
+  if (ok) toast(ok + " deleted", "ok");
+  searching ? search($("#q").value.trim()) : loadFiles(cwd);
+}
+$("#btnDelSel").onclick = () => deleteMany(items.filter(f => selected.has(f.path)));
+$("#btnClear").onclick = () => { selected.clear(); updateSelBar(); render(); };
+$("#btnSelAll").onclick = () => { items.forEach(f => selected.add(f.path)); updateSelBar(); render(); };
+function goUp() { if (searching) { $("#q").value = ""; return loadFiles(cwd); } if (cwd) loadFiles(cwd.includes("/") ? cwd.slice(0, cwd.lastIndexOf("/")) : ""); }
+
+/* ---------- viewer ---------- */
+let viewerIdx = -1, viewerList = [];
+async function openViewer(f) {
+  viewerList = sorted(items).filter(x => !x.directory);
+  viewerIdx = viewerList.findIndex(x => x.path === f.path);
+  showViewer();
+}
+async function showViewer() {
+  document.querySelector(".viewer")?.remove();
+  const f = viewerList[viewerIdx]; if (!f) return;
+  const k = kind(f.name), url = dlUrl(f.path, true);
+  const body = h("div", {class: "vbody"});
+  if (k === "image") body.append(h("img", {src: url, alt: f.name}));
+  else if (k === "audio") body.append(h("audio", {controls: "", autoplay: "", src: url}));
+  else if (k === "video") body.append(h("video", {controls: "", autoplay: "", src: url}));
+  else if (k === "text" && f.size < 512 * 1024) {
+    const pre = h("pre", {}, "Loading…"); body.append(pre);
+    fetch(url).then(r => r.text()).then(t => { pre.textContent = t; }).catch(() => { pre.textContent = "Could not load file."; });
+  } else body.append(h("div", {style: "text-align:center"}, h("div", {style: "font-size:64px"}, ICON[k]),
+    h("p", {}, k === "pdf" ? "PDFs open in a new tab." : "No preview for this file type."),
+    k === "pdf" ? h("button", {class: "btn", onclick: () => window.open(url, "_blank")}, "Open PDF") : ""));
+  const nav = (d) => h("button", {class: "vnav " + (d < 0 ? "l" : "r"), onclick: () => step(d)}, d < 0 ? "‹" : "›");
+  if (viewerList.length > 1) body.append(nav(-1), nav(1));
+  const close = () => { document.querySelector(".viewer")?.remove(); closeTop = null; };
+  const v = h("div", {class: "viewer"},
+    h("div", {class: "vbar"}, h("div", {class: "vt"}, f.name + "  ·  " + fmtBytes(f.size)),
+      h("button", {class: "btn sm ghost", onclick: () => { location.href = dlUrl(f.path); }}, "⬇ Download"),
+      h("button", {class: "btn sm danger", onclick: async () => { close(); await deleteMany([f]); }}, "🗑"),
+      h("button", {class: "btn sm ghost", onclick: close}, "✕")), body);
+  document.body.append(v);
+  closeTop = close;
+}
+function step(d) { if (!viewerList.length) return; viewerIdx = (viewerIdx + d + viewerList.length) % viewerList.length; showViewer(); }
+
+/* ---------- upload ---------- */
+function sendOne(file, dir, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload?name=" + encodeURIComponent(file.name) + "&path=" + encodeURIComponent(dir));
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    xhr.onload = () => {
+      let d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) {}
+      xhr.status < 300 && d.success ? resolve(d) : reject(new Error(d.error || "HTTP " + xhr.status));
+    };
+    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.send(file);
+  });
+}
+let uploading = false;
+async function uploadFiles(files) {
+  files = Array.from(files);
+  if (!files.length) return;
+  if (uploading) { toast("An upload is already running", "err"); return; }
+  uploading = true;
+  const dir = cwd, q = $("#uq"), list = $("#uqList");
+  list.replaceChildren(); q.classList.remove("hidden");
+  const rows = files.map(f => {
+    const bar = h("i"), st = h("span", {}, "waiting");
+    const row = h("div", {class: "u"}, h("div", {class: "t"}, h("span", {title: f.name}, f.name), st), h("div", {class: "pb"}, bar));
+    list.append(row); return {row, bar, st};
+  });
+  let ok = 0, bad = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i], r = rows[i];
+    $("#uqTitle").textContent = "Uploading " + (i + 1) + " / " + files.length;
+    if (f.size > maxUpload) { r.row.classList.add("fail"); r.st.textContent = "too large"; bad++; continue; }
+    try {
+      await sendOne(f, dir, p => { r.bar.style.width = Math.round(p * 100) + "%"; r.st.textContent = Math.round(p * 100) + "%"; });
+      r.row.classList.add("done"); r.bar.style.width = "100%"; r.st.textContent = "done ✓"; ok++;
+    } catch (e) { r.row.classList.add("fail"); r.bar.style.width = "100%"; r.st.textContent = e.message; bad++; }
+  }
+  uploading = false;
+  $("#uqTitle").textContent = ok + " uploaded" + (bad ? ", " + bad + " failed" : "");
+  toast(ok + " file(s) uploaded" + (bad ? ", " + bad + " failed" : ""), bad ? "err" : "ok");
+  $("#fileInput").value = "";
+  if (dir === cwd) loadFiles(cwd);
+  if (!bad) setTimeout(() => { if (!uploading) q.classList.add("hidden"); }, 4000);
+}
+$("#btnUp").onclick = () => $("#fileInput").click();
+$("#fileInput").onchange = e => uploadFiles(e.target.files);
+$("#uqClose").onclick = () => $("#uq").classList.add("hidden");
+
+/* drag and drop anywhere */
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+window.addEventListener("dragenter", e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $("#dropTo").textContent = "to /" + cwd; $("#drop").classList.add("show"); });
+window.addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener("dragleave", e => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $("#drop").classList.remove("show"); });
+window.addEventListener("drop", e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; $("#drop").classList.remove("show"); uploadFiles(e.dataTransfer.files); });
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (e.key === "Escape" && closeTop) { closeTop(); return; }
+  if (document.querySelector(".viewer")) {
+    if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1);
+    return;
+  }
+  if (typing) { if (e.key === "Escape") document.activeElement.blur(); return; }
+  if (e.key === "/") { e.preventDefault(); $("#q").focus(); }
+  else if (e.key === "Backspace") goUp();
+});
+
+/* ---------- start ---------- */
+refresh(); loadFiles("");
+setInterval(refresh, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>
