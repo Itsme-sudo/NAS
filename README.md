@@ -27,6 +27,17 @@ use tailscale for ssh and private Access from anywhere over internet
   <h1>Preview</h1>
 </p>  
 ## Features
+<p>
+<h31>file strcture</h31>
+NAS/
+├── nas-dashboard/
+│   ├── server.py
+│   └── www/
+│       ├── index.html
+│       └── android.html
+├── uploads/
+└── README.md
+</p>
  NAS file manager
 
 - Browse the Android shared storage directory
