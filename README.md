@@ -1,4 +1,4 @@
-<<<<<<< HEAD:nas-dashboard/README.md
+
 # NAS Dashboard
 
 A lightweight, self-hosted NAS and Android control dashboard for Termux.
