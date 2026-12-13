@@ -18,12 +18,13 @@ as a single Python server with no third-party Python dependencies.
 ">[Tailscale](https://f-droid.org/repo/com.tailscale.ipn_299393140.apk)
 </p>
 
-## Features
+
 <p>
 
   <img src="prev.png"  height="700px" width="750px" >
   <h1>Preview</h1>
 </p>  
+## Features
 ### NAS file manager
 
 - Browse the Android shared storage directory
