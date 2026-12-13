@@ -23,7 +23,7 @@ use tailscale for ssh and private Access from anywhere over internet
 
 <p>
 
-  <img src="prev.png"  height="700px" width="750px" >
+  <img src="uploads/prev.png"  height="700px" width="750px" >
   <h1>Preview</h1>
 </p>  
 ## Features
