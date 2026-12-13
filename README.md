@@ -201,7 +201,8 @@ in `APPS` near the top of `server.py`.
 
 ## Project structure
 
-```text
+```
+
 ~/storage
   |-- /NAS
         |-- /nas-dashboard
@@ -258,15 +259,3 @@ Remote hardware controls can also be enabled with
 
 
 
-
-```
-<h31>file strcture</h31>
-NAS/
-├── nas-dashboard/
-│   ├── server.py
-│   └── www/
-│       ├── index.html
-│       └── android.html
-├── uploads/
-└── README.md
-```
